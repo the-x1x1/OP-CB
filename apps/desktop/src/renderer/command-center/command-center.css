@@ -966,3 +966,8 @@ button.wv-cc-chip:disabled {
   cursor: default;
   opacity: 0.5;
 }
+
+/* Ask the library: the model's answer keeps its own line breaks. */
+.wv-cc-answer .wv-cc-pre {
+  white-space: pre-wrap;
+}

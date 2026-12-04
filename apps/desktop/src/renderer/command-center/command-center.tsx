@@ -34,7 +34,7 @@ import {
 import { MapDownloadPanel } from './map-download-panel.js';
 import { DataLocationCard } from './data-location-card.js';
 import { PrivateFolderCard } from './private-folder-card.js';
-import { BuiltInLibrary, EmergencyReferences, KiwixCatalog } from './library-panel.js';
+import { AskLibrary, BuiltInLibrary, EmergencyReferences, KiwixCatalog } from './library-panel.js';
 import { StarterCollection, SubjectShelf } from './library-collection-panel.js';
 import { LibraryShareCard } from './library-share-card.js';
 import './command-center.css';
@@ -459,6 +459,7 @@ function Knowledge() {
     <div className="wv-cc-section">
       <SectionHead id="knowledge" />
       <BuiltInLibrary />
+      <AskLibrary />
       <SubjectShelf />
       <EmergencyReferences />
       <StarterCollection />

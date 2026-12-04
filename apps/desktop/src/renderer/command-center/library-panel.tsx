@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { COLLECTION_ITEM, type CatalogAnswer, type CatalogEntry, type LibraryFindAnswer } from '@opcb/ipc-contract';
 import { Button } from '@opcb/ui';
-import { useCC } from './use-cc.js';
+import { useCC, useShellFacts } from './use-cc.js';
 import { bytesText, etaText } from './map-download-panel.js';
 import { catalogCountText, flavourText } from './catalog-text.js';
 import { shelvesOf } from './library-categories.js';
@@ -139,6 +139,92 @@ export function BuiltInLibrary() {
         Pages open in a separate reader window with page scripts off and nothing loaded from the internet. Each book
         keeps its own licence and credits, shown in the book.
       </p>
+    </section>
+  );
+}
+
+/**
+ * Ask the library (ADR-015): the local model answers from pages OP-CB finds in the books and
+ * emergency references, and the answer lists those pages so each can be opened and checked.
+ */
+export function AskLibrary() {
+  const [cc, store] = useCC();
+  const { settings } = useShellFacts();
+  const model = settings?.services?.aiModel;
+  const [question, setQuestion] = useState('');
+  const [note, setNote] = useState<string | null>(null);
+  const a = cc.lastLibraryAsk;
+  const readable = (cc.shelf?.books ?? []).some((b) => b.readable);
+  const ask = (e: FormEvent) => {
+    e.preventDefault();
+    if (model && question.trim()) void store.askLibrary(model, question.trim());
+  };
+  const openSource = async (s: NonNullable<typeof a>['sources'][number]) => {
+    const r =
+      s.kind === 'book' && s.bookId
+        ? await store.openLibrary(
+            s.key ? { kind: 'book', bookId: s.bookId, key: s.key } : { kind: 'book', bookId: s.bookId },
+          )
+        : s.referenceId
+          ? await store.openLibrary({ kind: 'reference', id: s.referenceId })
+          : { opened: false, message: 'that page cannot be opened' };
+    setNote(r.opened ? null : (r.message ?? 'not opened'));
+  };
+  return (
+    <section className="wv-cc-card">
+      <h3 className="wv-cc-caps">Ask the library</h3>
+      <p className="wv-cc-muted">
+        Ask a question in your own words. OP-CB finds matching pages in your books and emergency references and the
+        local AI answers from those pages only, listing them so you can check. Nothing leaves this computer.
+      </p>
+      {!model ? (
+        <p className="wv-cc-muted">Choose a local AI model first (Local Intelligence).</p>
+      ) : !readable ? (
+        <p className="wv-cc-muted">Add books to the library first.</p>
+      ) : (
+        <form className="wv-cc-inline" onSubmit={ask}>
+          <input
+            className="wv-input"
+            placeholder="How do I make water safe to drink?"
+            value={question}
+            maxLength={500}
+            onChange={(e) => setQuestion(e.target.value)}
+            aria-label="Question for the library"
+          />
+          <Button size="sm" type="submit" disabled={cc.askBusy || !question.trim()}>
+            {cc.askBusy ? 'Reading and answering…' : 'Ask'}
+          </Button>
+        </form>
+      )}
+      {a ? (
+        <div className="wv-cc-answer">
+          <div className="wv-cc-answer__label">
+            {a.grounded ? `Answer from ${a.sources.length} library pages (${a.model})` : 'No answer'}
+          </div>
+          {a.ok ? <p className="wv-cc-pre">{a.text}</p> : <p className="wv-cc-problem">{a.message}</p>}
+          {a.sources.length ? (
+            <ol>
+              {a.sources.map((s) => (
+                <li key={s.n} value={s.n}>
+                  <button type="button" className="wv-cc-link" onClick={() => void openSource(s)}>
+                    {s.title}
+                  </button>
+                  <span className="wv-cc-muted">
+                    {' '}
+                    — {s.kind === 'reference' ? `${s.from}, page ${s.page ?? 1}` : s.from}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : null}
+          <div className="wv-cc-muted">
+            {(a.elapsedMs / 1000).toFixed(1)} s
+            {a.tokensPerSecond !== undefined ? ` · ${a.tokensPerSecond} tokens/s` : ''}
+            {' · '}An AI can misread a page: for medicine and anything dangerous, open the pages and check.
+          </div>
+        </div>
+      ) : null}
+      {note ? <p className="wv-cc-problem">{note}</p> : null}
     </section>
   );
 }

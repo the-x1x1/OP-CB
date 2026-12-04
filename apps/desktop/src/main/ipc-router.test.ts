@@ -163,6 +163,7 @@ test('router: every channel rejects a malformed payload and accepts a well-forme
     'prep.export': { format: 'csv' },
     'maps.download.plan': { kind: 'extract', worldMaxZoom: 3, maxZoom: 3 },
     'library.find': { query: 'water' },
+    'library.ask': { question: 'How do I treat a burn?', model: 'llama3.2' },
     'library.open': { kind: 'folder' },
     'library.catalog': { query: 'medicine', language: 'eng' },
     'library.download.start': { kind: 'references' },

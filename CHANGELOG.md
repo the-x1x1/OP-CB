@@ -5,6 +5,13 @@ Versioning: [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- **Library shelves.** Your library lists the books under subjects — Emergency & medical, Survival &
+  practical skills, Encyclopedias & reference, Science, math & textbooks, Technology & computers, Video
+  courses & talks, Books, literature & culture — each a fold with its count, instead of one long list.
+- **Ask the library** (ADR-015). A question in your own words is answered by your local AI from pages
+  OP-CB finds in your books and emergency references, and only from those: the answer lists the pages,
+  each opens in the reader, and when nothing matches the model is not asked at all.
+
 ## [0.7.5] — 2026-11-23
 
 What the first look at 0.7.4 on a screen found, fixed: online in seconds after the start

@@ -48,6 +48,8 @@ const PROBE_TIMEOUT_MS = 2_500;
 /** A small model on a laptop CPU can take minutes for its first answer (the model loads first). */
 const AI_TIMEOUT_MS = 180_000;
 const MAX_PROMPT = 2_000;
+/** A grounded prompt carries a few library pages (library-ask.ts). */
+const MAX_GROUNDED_PROMPT = 16_000;
 const MAX_ANSWER = 4_000;
 const MAX_BODY = 4 * 1024 * 1024;
 
@@ -232,6 +234,43 @@ export class LocalServices {
               ? 'no answer in time (a first answer can take minutes while the model loads)'
               : 'Ollama did not answer on its port';
       return { ...base, ok: false, message, elapsedMs: this.deps.now() - started, at: at() };
+    }
+  }
+
+  /**
+   * One prompt to one installed model for an answer grounded in the library (library-ask.ts,
+   * ADR-015). The prompt is built by OP-CB from library pages, never sent anywhere but the
+   * operator's own Ollama on loopback.
+   */
+  async generate(
+    model: string,
+    prompt: string,
+    signal?: AbortSignal,
+  ): Promise<{ ok: true; text: string; tokensPerSecond?: number } | { ok: false; message: string }> {
+    const origin = serviceOrigin(this.deps.settings(), 'ollama');
+    try {
+      const body = await this.postJson(
+        `${origin}/api/generate`,
+        { model, prompt: prompt.slice(0, MAX_GROUNDED_PROMPT), stream: false, options: { num_ctx: 8192 } },
+        AI_TIMEOUT_MS,
+        signal,
+      );
+      const answer = readOllamaGenerate(body);
+      return { ok: true, ...answer };
+    } catch (err) {
+      return {
+        ok: false,
+        message:
+          err instanceof HttpStatusError
+            ? err.status === 404
+              ? `Ollama has no model called ${model}`
+              : `Ollama answered ${err.status}`
+            : err instanceof NotThisService
+              ? `the answer was not Ollama's: ${err.message}`
+              : (err as { name?: string })?.name === 'TimeoutError' || (err as { name?: string })?.name === 'AbortError'
+                ? 'no answer in time (a first answer can take minutes while the model loads)'
+                : 'Ollama did not answer on its port — is it running?',
+      };
     }
   }
 

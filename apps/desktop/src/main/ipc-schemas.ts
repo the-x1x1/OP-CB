@@ -20,6 +20,7 @@ import {
   readPassphraseRequest,
   readPrivateId,
   readLibraryDownloadRequest,
+  readLibraryAskRequest,
   readLibraryOpenRequest,
   readPrepRecord,
 } from '@opcb/ipc-contract';
@@ -494,6 +495,7 @@ export const REQUEST_SCHEMAS: RequestSchemas = {
     },
     { strict: true },
   ) as Schema<RequestOf<'library.find'>>,
+  'library.ask': fromReader(readLibraryAskRequest, 'library question'),
   'library.open': fromReader(readLibraryOpenRequest, 'library request'),
   'library.catalog': s.object(
     {

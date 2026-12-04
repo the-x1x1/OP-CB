@@ -1,5 +1,6 @@
 import type {
   AiTestAnswer,
+  LibraryAskAnswer,
   CatalogAnswer,
   CatalogRequest,
   CollectionLookupAnswer,
@@ -53,6 +54,9 @@ export interface CommandCenterState {
   lastLibrarySearch?: LastSearch & { book: string; answer: LibrarySearchAnswer };
   lastAiTest?: { offline: boolean; answer: AiTestAnswer };
   aiBusy: boolean;
+  /** The last question asked of the library (ADR-015). */
+  lastLibraryAsk?: LibraryAskAnswer;
+  askBusy: boolean;
   lastMeshTest?: { to: string; name: string; answer: MeshTestAnswer };
   meshBusy: boolean;
   /** Why the last radio test could not be asked at all (not a report from the radio). */
@@ -84,6 +88,7 @@ export const INITIAL_CC_STATE: CommandCenterState = {
   meshNodes: null,
   receiverObjects: null,
   aiBusy: false,
+  askBusy: false,
   meshBusy: false,
   mapDownload: { phase: 'idle' },
   shelf: null,
@@ -247,6 +252,33 @@ export class CommandCenterStore {
       return answer;
     } finally {
       this.set({ aiBusy: false });
+    }
+  }
+
+  /** A question answered by the local model from library pages only (ADR-015). */
+  async askLibrary(model: string, question: string): Promise<LibraryAskAnswer> {
+    this.set({ askBusy: true });
+    let answer: LibraryAskAnswer;
+    try {
+      answer = await this.client.request('library.ask', { model, question });
+    } catch (err) {
+      answer = {
+        ok: false,
+        model,
+        question,
+        message: `The library could not be asked: ${describeError(err)}`,
+        sources: [],
+        searched: 0,
+        elapsedMs: 0,
+        grounded: false,
+        at: new Date(this.now()).toISOString(),
+      };
+    }
+    try {
+      this.set({ lastLibraryAsk: answer });
+      return answer;
+    } finally {
+      this.set({ askBusy: false });
     }
   }
 

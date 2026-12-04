@@ -70,6 +70,8 @@ export const DEFAULT_RATE_LIMITS: readonly IpcRateLimitRule[] = Object.freeze([
 export const LONG_REQUEST_TIMEOUTS_MS: Readonly<Partial<Record<RequestChannel, number | null>>> = Object.freeze({
   // Local AI answers in up to 180 s (local-services.ts AI_TIMEOUT_MS), with a margin.
   'ai.test': 200_000,
+  // A library question: the search, then one answer from the model (the same 180 s), with a margin.
+  'library.ask': 240_000,
   // The radio waits 60 s for its delivery report (meshtastic-local TEST_MESSAGE_WAIT_MS).
   'mesh.sendTest': 90_000,
   'collections.export': null,
