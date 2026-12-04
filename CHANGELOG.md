@@ -5,6 +5,11 @@ Versioning: [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.6] — 2026-12-04
+
+The library made to browse: covers by subject, a start-here banner and questions answered from
+the books.
+
 - **The library as a wall of covers.** Your library opens on a search box, a row of shelf chips, a
   "Start here" banner (the drive guide, or the essentials on the shelf), the books opened last, and one
   sideways-scrolling row of covers per subject — Emergency & medical, Survival & practical skills,
