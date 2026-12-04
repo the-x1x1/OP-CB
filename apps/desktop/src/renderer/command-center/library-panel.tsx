@@ -4,6 +4,7 @@ import { Button } from '@opcb/ui';
 import { useCC } from './use-cc.js';
 import { bytesText, etaText } from './map-download-panel.js';
 import { catalogCountText, flavourText } from './catalog-text.js';
+import { shelvesOf } from './library-categories.js';
 
 /**
  * The built-in library (2026-10-30): ZIM files OP-CB opens itself, the public-domain
@@ -50,28 +51,41 @@ export function BuiltInLibrary() {
       </p>
       {cc.shelfProblem ? <p className="wv-cc-problem">{cc.shelfProblem}</p> : null}
       {books.length ? (
-        <ul className="wv-cc-list">
-          {books.map((b) => (
-            <li key={b.id} className="wv-cc-libbook">
-              <div>
-                <strong>{b.title}</strong>
-                <span className="wv-cc-muted">
-                  {' '}
-                  · {bytesText(b.sizeBytes)}
-                  {b.language ? ` · ${b.language}` : ''}
-                  {b.date ? ` · ${b.date}` : ''}
-                </span>
-                {b.problem ? <div className="wv-cc-problem">{b.problem}</div> : null}
-                {b.readable && !b.titleSearch ? (
-                  <div className="wv-cc-muted">No title list in this file: open it and browse from its start page.</div>
-                ) : null}
-              </div>
-              <Button size="sm" disabled={!b.readable} onClick={() => void open(b.id)}>
-                Open
-              </Button>
-            </li>
-          ))}
-        </ul>
+        shelvesOf(books).map(({ shelf: name, books: onShelf }) => (
+          <details key={name} className="wv-cc-shelf" open={books.length <= 12}>
+            <summary>
+              <strong>{name}</strong>
+              <span className="wv-cc-muted">
+                {' '}
+                · {onShelf.length} {onShelf.length === 1 ? 'book' : 'books'}
+              </span>
+            </summary>
+            <ul className="wv-cc-list">
+              {onShelf.map((b) => (
+                <li key={b.id} className="wv-cc-libbook">
+                  <div>
+                    <strong>{b.title}</strong>
+                    <span className="wv-cc-muted">
+                      {' '}
+                      · {bytesText(b.sizeBytes)}
+                      {b.language ? ` · ${b.language}` : ''}
+                      {b.date ? ` · ${b.date}` : ''}
+                    </span>
+                    {b.problem ? <div className="wv-cc-problem">{b.problem}</div> : null}
+                    {b.readable && !b.titleSearch ? (
+                      <div className="wv-cc-muted">
+                        No title list in this file: open it and browse from its start page.
+                      </div>
+                    ) : null}
+                  </div>
+                  <Button size="sm" disabled={!b.readable} onClick={() => void open(b.id)}>
+                    Open
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))
       ) : (
         <p>No books in the library yet.</p>
       )}

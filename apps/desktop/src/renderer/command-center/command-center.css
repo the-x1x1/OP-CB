@@ -944,6 +944,19 @@
   overflow-wrap: anywhere;
 }
 
+/* The library's shelves (library-categories.ts): one fold per subject. */
+.wv-cc-shelf {
+  margin: var(--wv-space-2) 0;
+  border: 1px solid var(--wv-border);
+  border-radius: 6px;
+  padding: 0 var(--wv-space-2);
+}
+
+.wv-cc-shelf > summary {
+  cursor: pointer;
+  padding: var(--wv-space-2) 0;
+}
+
 button.wv-cc-chip {
   cursor: pointer;
   font: inherit;
