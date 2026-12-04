@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { shelfOf, shelvesOf } from './library-categories.js';
+import { featuredBook, recentBooks, rememberOpened, shelfOf, shelvesOf } from './library-categories.js';
 
 const book = (name: string | undefined, file: string, title = file) => ({ ...(name ? { name } : {}), file, title });
 
@@ -38,4 +38,39 @@ test('shelves: grouped in shelf order, titles sorted, empty shelves left out', (
       ['Other books', ['Odd']],
     ],
   );
+});
+
+test('start here: the drive guide first, then the essentials; else the biggest readable book', () => {
+  const b = (name: string, size = 1, readable = true) => ({
+    name,
+    file: `${name}.zim`,
+    title: name,
+    readable,
+    sizeBytes: size,
+  });
+  const f = featuredBook([
+    b('gutenberg_en_all', 9),
+    b('wikipedia_en_all', 5),
+    b('opcb-drive-guide_en_all'),
+    b('hesperian_en_all'),
+  ]);
+  assert.equal(f?.book.name, 'opcb-drive-guide_en_all');
+  assert.deepEqual(
+    f?.also.map((x) => x.name),
+    ['hesperian_en_all', 'wikipedia_en_all'],
+  );
+  assert.equal(featuredBook([b('a', 1), b('c', 7), b('d', 9, false)])?.book.name, 'c');
+  assert.equal(featuredBook([]), undefined);
+});
+
+test('continue reading: newest first, no repeats, at most twelve, damaged storage read as empty', () => {
+  const store = new Map<string, string>();
+  const s = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
+  rememberOpened('a', s);
+  rememberOpened('b', s);
+  assert.deepEqual(rememberOpened('a', s), ['a', 'b']);
+  for (let i = 0; i < 20; i++) rememberOpened(`x${i}`, s);
+  assert.equal(recentBooks(s).length, 12);
+  store.set('opcb.library.recent', '{not json');
+  assert.deepEqual(recentBooks(s), []);
 });

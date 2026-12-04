@@ -1,10 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { COLLECTION_ITEM, type CatalogAnswer, type CatalogEntry, type LibraryFindAnswer } from '@opcb/ipc-contract';
+import { COLLECTION_ITEM, type CatalogAnswer, type CatalogEntry } from '@opcb/ipc-contract';
 import { Button } from '@opcb/ui';
 import { useCC, useShellFacts } from './use-cc.js';
 import { bytesText, etaText } from './map-download-panel.js';
 import { catalogCountText, flavourText } from './catalog-text.js';
-import { shelvesOf } from './library-categories.js';
+import { LibraryBrowser } from './library-browser.js';
 
 /**
  * The built-in library (2026-10-30): ZIM files OP-CB opens itself, the public-domain
@@ -16,117 +16,22 @@ const SUGGESTED = ['wikipedia', 'medicine', 'post-disaster', 'water', 'wikivoyag
 export function BuiltInLibrary() {
   const [cc, store] = useCC();
   const shelf = cc.shelf;
-  const [query, setQuery] = useState('');
-  const [found, setFound] = useState<LibraryFindAnswer | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<string | null>(null);
   useEffect(() => {
     void store.refreshShelf();
   }, [store]);
   const books = shelf?.books ?? [];
-  const readable = books.filter((b) => b.readable);
-  const find = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!query.trim()) return;
-    setBusy(true);
-    try {
-      setFound(await store.findInLibrary({ query: query.trim(), limit: 30 }));
-    } catch (err) {
-      setFound({ hits: [], searched: 0, notes: [err instanceof Error ? err.message : 'the search failed'] });
-    } finally {
-      setBusy(false);
-    }
-  };
-  const open = async (bookId: string, key?: string) => {
-    const r = await store.openLibrary(key ? { kind: 'book', bookId, key } : { kind: 'book', bookId });
-    setNote(r.opened ? null : (r.message ?? 'not opened'));
-  };
   return (
-    <section className="wv-cc-card">
+    <section className="wv-cc-card wv-cc-card--library">
       <h3 className="wv-cc-caps">Your library</h3>
-      <p className="wv-cc-muted">
-        ZIM files OP-CB opens itself — no Kiwix program needed. Put .zim files in the library folder, or download them
-        below.
-        {shelf?.freeBytes !== undefined ? ` ${bytesText(shelf.freeBytes)} free on that drive.` : ''}
-      </p>
       {cc.shelfProblem ? <p className="wv-cc-problem">{cc.shelfProblem}</p> : null}
       {books.length ? (
-        shelvesOf(books).map(({ shelf: name, books: onShelf }) => (
-          <details key={name} className="wv-cc-shelf" open={books.length <= 12}>
-            <summary>
-              <strong>{name}</strong>
-              <span className="wv-cc-muted">
-                {' '}
-                · {onShelf.length} {onShelf.length === 1 ? 'book' : 'books'}
-              </span>
-            </summary>
-            <ul className="wv-cc-list">
-              {onShelf.map((b) => (
-                <li key={b.id} className="wv-cc-libbook">
-                  <div>
-                    <strong>{b.title}</strong>
-                    <span className="wv-cc-muted">
-                      {' '}
-                      · {bytesText(b.sizeBytes)}
-                      {b.language ? ` · ${b.language}` : ''}
-                      {b.date ? ` · ${b.date}` : ''}
-                    </span>
-                    {b.problem ? <div className="wv-cc-problem">{b.problem}</div> : null}
-                    {b.readable && !b.titleSearch ? (
-                      <div className="wv-cc-muted">
-                        No title list in this file: open it and browse from its start page.
-                      </div>
-                    ) : null}
-                  </div>
-                  <Button size="sm" disabled={!b.readable} onClick={() => void open(b.id)}>
-                    Open
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </details>
-        ))
+        <LibraryBrowser books={books} />
       ) : (
-        <p>No books in the library yet.</p>
+        <p>
+          No books in the library yet. Put .zim files in the library folder, or download them below (the starter
+          collection and the Kiwix catalogue).
+        </p>
       )}
-      {readable.length ? (
-        <form className="wv-cc-inline" onSubmit={(e) => void find(e)}>
-          <input
-            className="wv-input"
-            placeholder="Find a page by its title (water purification, tourniquet…)"
-            value={query}
-            maxLength={200}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          <Button size="sm" type="submit" disabled={busy || !query.trim()}>
-            {busy ? 'Finding…' : 'Find'}
-          </Button>
-        </form>
-      ) : null}
-      {found ? (
-        <div className="wv-cc-answer">
-          {found.hits.length ? (
-            <ol>
-              {found.hits.map((h) => (
-                <li key={`${h.bookId}/${h.key}`}>
-                  <button type="button" className="wv-cc-link" onClick={() => void open(h.bookId, h.key)}>
-                    {h.title}
-                  </button>
-                  {readable.length > 1 ? <span className="wv-cc-muted"> — {h.bookTitle}</span> : null}
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p>No titles start with that. Title search only: try the first word of a page’s name.</p>
-          )}
-          {found.notes.map((n) => (
-            <p key={n} className="wv-cc-muted">
-              {n}
-            </p>
-          ))}
-        </div>
-      ) : null}
-      {note ? <p className="wv-cc-problem">{note}</p> : null}
       <div className="wv-cc-actions">
         <Button size="sm" variant="ghost" onClick={() => void store.openLibrary({ kind: 'folder' })}>
           Open the library folder
@@ -134,10 +39,13 @@ export function BuiltInLibrary() {
         <Button size="sm" variant="ghost" onClick={() => void store.refreshShelf()}>
           Look again
         </Button>
+        {shelf?.freeBytes !== undefined ? (
+          <span className="wv-cc-muted">{bytesText(shelf.freeBytes)} free on that drive</span>
+        ) : null}
       </div>
       <p className="wv-cc-muted">
-        Pages open in a separate reader window with page scripts off and nothing loaded from the internet. Each book
-        keeps its own licence and credits, shown in the book.
+        ZIM files OP-CB opens itself — no Kiwix program needed. Pages open in a separate reader window with page scripts
+        off and nothing loaded from the internet. Each book keeps its own licence and credits, shown in the book.
       </p>
     </section>
   );

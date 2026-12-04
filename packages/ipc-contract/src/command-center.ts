@@ -567,6 +567,12 @@ export interface LibraryBook {
   problem?: string;
   /** Whether the file carries a title list (title search). */
   titleSearch: boolean;
+  /**
+   * (additive, 2026-12-03) The book's own small picture (`M/Illustration_48x48@1`, a PNG) as a
+   * `data:image/png;base64,…` address, when the file has one of at most 16 KB: the library's
+   * cover tiles show it.
+   */
+  illustration?: string;
 }
 
 /** A public-domain emergency reference OP-CB knows how to fetch. */

@@ -5,9 +5,12 @@ Versioning: [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
-- **Library shelves.** Your library lists the books under subjects — Emergency & medical, Survival &
-  practical skills, Encyclopedias & reference, Science, math & textbooks, Technology & computers, Video
-  courses & talks, Books, literature & culture — each a fold with its count, instead of one long list.
+- **The library as a wall of covers.** Your library opens on a search box, a row of shelf chips, a
+  "Start here" banner (the drive guide, or the essentials on the shelf), the books opened last, and one
+  sideways-scrolling row of covers per subject — Emergency & medical, Survival & practical skills,
+  Encyclopedias & reference, Science, math & textbooks, Technology & computers, Video courses & talks,
+  Books, literature & culture. A cover shows the book's own picture (`Illustration_48x48@1`, new
+  optional `LibraryBook.illustration`), its title and size; hovering shows what it is for.
 - **Ask the library** (ADR-015). A question in your own words is answered by your local AI from pages
   OP-CB finds in your books and emergency references, and only from those: the answer lists the pages,
   each opens in the reader, and when nothing matches the model is not asked at all.

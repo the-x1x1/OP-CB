@@ -120,6 +120,7 @@ export class ZimLibrary {
         ...opt('flavour', meta['Flavour'], 64),
         titleSearch: await archive.hasTitleList(),
         readable: true,
+        ...(await illustrationOf(archive)),
       };
       // Read the main page now: a file in the older xz format says so here, not on first click.
       try {
@@ -266,6 +267,23 @@ const STOP = new Set([
   'into',
   'your',
 ]);
+
+/** A PNG of at most 16 KB: an address for the library's cover tile. */
+export const MAX_ILLUSTRATION_BYTES = 16 * 1024;
+const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+/** The book's `M/Illustration_48x48@1` as a data address, or nothing (missing, too big, not a PNG). */
+async function illustrationOf(archive: ZimArchive): Promise<{ illustration?: string }> {
+  try {
+    const e = await archive.find('M', 'Illustration_48x48@1');
+    if (!e) return {};
+    const { data } = await archive.content(e, MAX_ILLUSTRATION_BYTES);
+    if (data.length < 8 || PNG_MAGIC.some((b, i) => data[i] !== b)) return {};
+    return { illustration: `data:image/png;base64,${Buffer.from(data).toString('base64')}` };
+  } catch {
+    return {};
+  }
+}
 
 function clip(s: string | undefined, n = 300): string {
   return (s ?? '').trim().slice(0, n);
