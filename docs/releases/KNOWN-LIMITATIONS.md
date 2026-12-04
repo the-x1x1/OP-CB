@@ -1,4 +1,4 @@
-# Known limitations — 0.7.5
+# Known limitations — 0.7.6
 
 Each line is a limitation a user or operator can run into. Classification follows the
 directive's blocker taxonomy: `SIGNING_REQUIRED`, `AUTH_REQUIRED`, `HARDWARE_REQUIRED`,
@@ -356,6 +356,15 @@ directive's blocker taxonomy: `SIGNING_REQUIRED`, `AUTH_REQUIRED`, `HARDWARE_REQ
   licence record, which is not in the registry until you confirm its terms (use
   `--pmtiles-only` meanwhile). A Martin server can be read by the tool, not chosen as the
   app's basemap.
+
+## 0.7.6
+
+- The library's wall of covers, its shelves and Ask the library are checked by unit tests and a
+  styled page mock-up; the first run on a screen is on the reference laptop after this release.
+- Ask the library finds book pages by title only (no full-text index over the books): a question
+  whose words match no article title is answered from the emergency references alone, or not at all.
+- A reasoning model (qwen3) thinks before it answers; on a laptop without a graphics card a
+  library answer can take a minute or more.
 
 ## 0.7.5
 
