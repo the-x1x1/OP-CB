@@ -44,6 +44,7 @@ import {
   readPassphraseRequest,
   readPrivateId,
   readLibraryDownloadRequest,
+  readLibraryAskRequest,
   readLibraryOpenRequest,
   type LocalServiceId,
   type LibraryOpenRequest,
@@ -72,6 +73,7 @@ import { auroraHere } from './support/aurora-here.js';
 import { zonesFromGeodata, zonesToGeodata } from './support/zone-geodata.js';
 import { mergeObjectTrack } from './support/object-track.js';
 import { libraryPath } from './support/local-services.js';
+import { askLibrary } from './support/library-ask.js';
 import {
   collectionFromGeodata,
   collectionGeodata,
@@ -983,6 +985,42 @@ export function createHandlers(core: RuntimeCore): RequestHandlers {
         ...(req.limit ? { limit: req.limit } : {}),
         ...(req.withText ? { withText: true } : {}),
       });
+    },
+    // ADR-015: an answer from the local model, given only pages found in the library.
+    'library.ask': async (req, ctx) => {
+      const r = readLibraryAskRequest(req);
+      if (!r) throw new InvalidRequestError('question must be 1–500 characters and model an installed model name');
+      // Demo mode contacts nothing (the welcome screen and banner say so).
+      if (core.demoMode())
+        return {
+          ok: false,
+          model: r.model,
+          question: r.question,
+          message: 'the demo build asks no model',
+          sources: [],
+          searched: 0,
+          elapsedMs: 0,
+          grounded: false,
+          at: new Date(core.clock.now()).toISOString(),
+        };
+      const answer = await askLibrary(
+        {
+          find: (q) => core.zimLibrary.find(q),
+          searchReferences: (q, signal) => core.libraryDownloads.searchReferences(q, signal),
+          referencePage: (id, page) => core.libraryDownloads.referencePage(id, page),
+          generate: (model, prompt, signal) => core.localServices.generate(model, prompt, signal),
+          now: () => core.clock.now(),
+        },
+        r,
+        ctx.signal,
+      );
+      core.log.info('library question', {
+        model: r.model,
+        ok: answer.ok,
+        sources: answer.sources.length,
+        elapsedMs: answer.elapsedMs,
+      });
+      return answer;
     },
     // Opening a window or a PDF viewer is the desktop's (main.ts); a runtime alone opens nothing.
     'library.open': async (req) => {

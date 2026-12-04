@@ -139,6 +139,13 @@ export class ReferenceSearch {
     return { hits: searchPages(query, docs), searched: docs.length, unreadable };
   }
 
+  /** The kept text of one page (1-based) of a downloaded reference, or undefined (library-ask.ts). */
+  async page(ref: ReferenceDoc, page: number): Promise<string | undefined> {
+    if (!ref.installed || !Number.isInteger(page) || page < 1) return undefined;
+    const t = await this.load(ref.id, ref.installed.sha256);
+    return t?.pages[page - 1];
+  }
+
   /** A reference removed: its text goes too. */
   async forget(id: string): Promise<void> {
     this.cache.delete(id);

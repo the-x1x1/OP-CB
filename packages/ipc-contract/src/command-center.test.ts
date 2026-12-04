@@ -4,6 +4,7 @@ import {
   localHostProblem,
   normaliseLocalHost,
   readGuideProgress,
+  readLibraryAskRequest,
   readLibraryDownloadRequest,
   readLibraryOpenRequest,
   readPrepRecord,
@@ -160,4 +161,17 @@ test('readLibraryOpenRequest and readLibraryDownloadRequest: only the shapes ask
     { kind: 'zim', entry: { ...entry, title: 't'.repeat(301) } },
   ])
     assert.equal(readLibraryDownloadRequest(bad), undefined, JSON.stringify(bad));
+});
+
+test('readLibraryAskRequest: a question of 1–500 characters for an installed model name, nothing else', () => {
+  assert.deepEqual(readLibraryAskRequest({ question: '  How do I clean water?  ', model: 'qwen3:8b' }), {
+    question: 'How do I clean water?',
+    model: 'qwen3:8b',
+  });
+  assert.equal(readLibraryAskRequest({ question: '', model: 'qwen3:8b' }), undefined);
+  assert.equal(readLibraryAskRequest({ question: 'x'.repeat(501), model: 'qwen3:8b' }), undefined);
+  assert.equal(readLibraryAskRequest({ question: 'water', model: '-rm -rf' }), undefined);
+  assert.equal(readLibraryAskRequest({ question: 'water', model: 'qwen3:8b', extra: 1 }), undefined);
+  assert.equal(readLibraryAskRequest(['water']), undefined);
+  assert.equal(readLibraryAskRequest(null), undefined);
 });

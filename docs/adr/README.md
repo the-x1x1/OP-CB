@@ -14,3 +14,4 @@
 - [ADR-012-update-trust-model](ADR-012-update-trust-model.md)
 - [ADR-013-connector-architecture](ADR-013-connector-architecture.md)
 - [ADR-014-local-api](ADR-014-local-api.md)
+- [ADR-015-library-answers](ADR-015-library-answers.md)

@@ -29,6 +29,8 @@ import type {
   GuideProgress,
   LibraryDownloadRequest,
   LibraryDownloadStatus,
+  LibraryAskAnswer,
+  LibraryAskRequest,
   LibraryFindAnswer,
   LibraryFindRequest,
   LibraryOpenRequest,
@@ -1273,6 +1275,8 @@ export interface WorldRequests {
    */
   'library.shelf': { request: void; response: LibraryShelf };
   'library.find': { request: LibraryFindRequest; response: LibraryFindAnswer };
+  /** (additive, 2026-12-03, ADR-015) A question answered by the local model from library pages only. */
+  'library.ask': { request: LibraryAskRequest; response: LibraryAskAnswer };
   'library.open': { request: LibraryOpenRequest; response: { opened: boolean; message?: string } };
   'library.catalog': { request: CatalogRequest; response: CatalogAnswer };
   'library.download.start': { request: LibraryDownloadRequest; response: LibraryDownloadStatus };
@@ -1538,6 +1542,7 @@ export const REQUEST_CHANNELS: readonly RequestChannel[] = Object.freeze([
   'data.restart',
   'library.shelf',
   'library.find',
+  'library.ask',
   'library.open',
   'library.catalog',
   'library.download.start',

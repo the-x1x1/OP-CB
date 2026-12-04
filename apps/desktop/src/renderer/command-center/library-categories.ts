@@ -24,15 +24,42 @@ export type Shelf = (typeof SHELVES)[number];
 
 const RULES: readonly (readonly [RegExp, Shelf])[] = [
   // Health first: "wikipedia_en_medicine" is medicine before it is Wikipedia.
-  [/^(mdwiki|wikipedia_en_medicine|medlineplus|quickguidesformedicine|hesperian|zimgit-medicine)/, 'Emergency & medical'],
-  [/(medcoe\.army\.mil|military-medicine|medicalsciences\.stackexchange|ready\.gov|wikem|fas-military)/, 'Emergency & medical'],
-  [/^(zimgit-|survivorlibrary|armypubs|lrnselfreliance|s2underground|urban-prepper|trueprepper|canadian-prepper)/, 'Survival & practical skills'],
-  [/^(cd3wdproject|solar\.lowtechmagazine|appropedia|energypedia|gardenology|usda-|ifixit|wikihow)/, 'Survival & practical skills'],
-  [/^(gardening|cooking|diy|mechanics|outdoors|sustainability|ham|bicycles|aviation|woodworking|homebrew)\.stackexchange/, 'Survival & practical skills'],
-  [/^(wikipedia|wiktionary|wikivoyage|wikibooks|wikiquote|wikisource|wikiversity|wikispecies|theworldfactbook|opcb-drive-guide)/, 'Encyclopedias & reference'],
-  [/^(khanacademy|libretexts|open-textbook-library|milneopentextbooks|phet|apod\.nasa\.gov|mathoverflow)/, 'Science, math & textbooks'],
-  [/^(math|physics|chemistry|biology|engineering|astronomy|earthscience|stats|space)\.stackexchange/, 'Science, math & textbooks'],
-  [/^(stackoverflow|docs\.python\.org|freecodecamp|archlinux|askubuntu|superuser|serverfault|developer\.mozilla)/, 'Technology & computers'],
+  [
+    /^(mdwiki|wikipedia_en_medicine|medlineplus|quickguidesformedicine|hesperian|zimgit-medicine)/,
+    'Emergency & medical',
+  ],
+  [
+    /(medcoe\.army\.mil|military-medicine|medicalsciences\.stackexchange|ready\.gov|wikem|fas-military)/,
+    'Emergency & medical',
+  ],
+  [
+    /^(zimgit-|survivorlibrary|armypubs|lrnselfreliance|s2underground|urban-prepper|trueprepper|canadian-prepper)/,
+    'Survival & practical skills',
+  ],
+  [
+    /^(cd3wdproject|solar\.lowtechmagazine|appropedia|energypedia|gardenology|usda-|ifixit|wikihow)/,
+    'Survival & practical skills',
+  ],
+  [
+    /^(gardening|cooking|diy|mechanics|outdoors|sustainability|ham|bicycles|aviation|woodworking|homebrew)\.stackexchange/,
+    'Survival & practical skills',
+  ],
+  [
+    /^(wikipedia|wiktionary|wikivoyage|wikibooks|wikiquote|wikisource|wikiversity|wikispecies|theworldfactbook|opcb-drive-guide)/,
+    'Encyclopedias & reference',
+  ],
+  [
+    /^(khanacademy|libretexts|open-textbook-library|milneopentextbooks|phet|apod\.nasa\.gov|mathoverflow)/,
+    'Science, math & textbooks',
+  ],
+  [
+    /^(math|physics|chemistry|biology|engineering|astronomy|earthscience|stats|space)\.stackexchange/,
+    'Science, math & textbooks',
+  ],
+  [
+    /^(stackoverflow|docs\.python\.org|freecodecamp|archlinux|askubuntu|superuser|serverfault|developer\.mozilla)/,
+    'Technology & computers',
+  ],
   [/\.stackexchange/, 'Technology & computers'],
   [/^(crashcourse|ted_|voa_learning|ncert-audiobooks)/, 'Video courses & talks'],
   [/^(gutenberg|mutopiaproject|booksdash)/, 'Books, literature & culture'],

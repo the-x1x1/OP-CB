@@ -249,6 +249,12 @@ export class LibraryDownloads {
     return this.text.search(query, await this.references(), signal);
   }
 
+  /** The text of one page (1-based) of a downloaded reference, or undefined. */
+  async referencePage(id: string, page: number): Promise<string | undefined> {
+    const ref = (await this.references()).find((r) => r.id === id);
+    return ref ? this.text.page(ref, page) : undefined;
+  }
+
   get referencesDir(): string {
     return path.join(this.deps.dir, REFERENCES_DIR);
   }

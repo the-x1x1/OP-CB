@@ -207,6 +207,54 @@ export interface AiTestAnswer {
   at: string;
 }
 
+/**
+ * A question answered from the operator's own library (ADR-015, 2026-12-03): OP-CB finds the
+ * pages that match in the ZIM books and the emergency references, gives only those to the
+ * local model, and returns the model's answer with the pages it was given. Nothing leaves the
+ * computer: the model is the operator's Ollama on loopback.
+ */
+export interface LibraryAskRequest {
+  /** 1–500 characters. */
+  question: string;
+  /** An installed Ollama model. */
+  model: string;
+}
+
+/** One page the model was given, numbered as the answer cites it ([1], [2], …). */
+export interface LibraryAskSource {
+  n: number;
+  kind: 'book' | 'reference';
+  /** The page's own title (an article title, or the reference's title). */
+  title: string;
+  /** The book or reference it is from. */
+  from: string;
+  /** For a book page: open with `library.open` `{ kind: 'book', bookId, key }`. */
+  bookId?: string;
+  key?: string;
+  /** For a reference: its id and 1-based page. */
+  referenceId?: string;
+  page?: number;
+}
+
+export interface LibraryAskAnswer {
+  ok: boolean;
+  model: string;
+  question: string;
+  /** The model's words (at most 6,000 characters kept), when it answered. */
+  text?: string;
+  /** Why not, when it did not (no pages found, no model, Ollama not running). */
+  message?: string;
+  /** The pages the model was given; empty when nothing in the library matched. */
+  sources: LibraryAskSource[];
+  /** How many books and references were searched. */
+  searched: number;
+  elapsedMs: number;
+  tokensPerSecond?: number;
+  /** True when the model answered from library pages (`sources` is not empty). */
+  grounded: boolean;
+  at: string;
+}
+
 // ---------------------------------------------------------------------------------------------
 // Guided setup: saved progress
 // ---------------------------------------------------------------------------------------------
@@ -295,7 +343,15 @@ export function readGuideProgress(value: unknown): GuideProgress | undefined {
 // ---------------------------------------------------------------------------------------------
 
 export type PrepCategory =
-  'water' | 'food' | 'medical' | 'power' | 'communications' | 'tools' | 'shelter' | 'documents' | 'other';
+  | 'water'
+  | 'food'
+  | 'medical'
+  | 'power'
+  | 'communications'
+  | 'tools'
+  | 'shelter'
+  | 'documents'
+  | 'other';
 
 export const PREP_CATEGORIES: readonly PrepCategory[] = Object.freeze([
   'water',
@@ -563,7 +619,9 @@ export interface LibraryFindAnswer {
 }
 
 export type LibraryOpenRequest =
-  { kind: 'book'; bookId: string; key?: string } | { kind: 'reference'; id: string } | { kind: 'folder' };
+  | { kind: 'book'; bookId: string; key?: string }
+  | { kind: 'reference'; id: string }
+  | { kind: 'folder' };
 
 /** One book in the Kiwix catalogue (library.kiwix.org). */
 export interface CatalogEntry {
@@ -639,6 +697,17 @@ export function readLibraryOpenRequest(v: unknown): LibraryOpenRequest | undefin
   const key = r['key'];
   if (key !== undefined && (typeof key !== 'string' || key.length > 2000 || key.includes('\0'))) return undefined;
   return { kind: 'book', bookId: r['bookId'], ...(typeof key === 'string' ? { key } : {}) };
+}
+
+/** A `library.ask` request (question 1–500 characters, an Ollama model name), or undefined. */
+export function readLibraryAskRequest(v: unknown): LibraryAskRequest | undefined {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return undefined;
+  const r = v as Record<string, unknown>;
+  if (Object.keys(r).some((k) => k !== 'question' && k !== 'model')) return undefined;
+  const { question, model } = r;
+  if (typeof question !== 'string' || !question.trim() || question.length > 500) return undefined;
+  if (typeof model !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,199}$/.test(model)) return undefined;
+  return { question: question.trim(), model };
 }
 
 /** A `library.download.start` request, or undefined. A catalogue entry keeps only what a download needs. */

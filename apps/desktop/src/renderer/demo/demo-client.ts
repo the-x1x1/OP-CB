@@ -725,6 +725,18 @@ export class DemoClient implements WorldClient {
         };
       case 'library.find':
         return { hits: [], searched: 0, notes: ['the browser demo has no library'] };
+      case 'library.ask':
+        return {
+          ok: false,
+          model: (request as RequestOf<'library.ask'>).model,
+          question: (request as RequestOf<'library.ask'>).question,
+          message: 'the browser demo has no library and asks no local AI',
+          sources: [],
+          searched: 0,
+          elapsedMs: 0,
+          grounded: false,
+          at: new Date(nowMs).toISOString(),
+        };
       case 'library.open':
         return { opened: false, message: 'the browser demo opens nothing' };
       case 'library.catalog':
