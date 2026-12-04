@@ -88,3 +88,79 @@ export function shelvesOf<B extends Pick<LibraryBook, 'name' | 'file' | 'title'>
     books: [...by.get(s)!].sort((a, b) => a.title.localeCompare(b.title)),
   }));
 }
+
+/** How each shelf looks on the wall of covers: a colour for its covers and a sign for its row. */
+export const SHELF_LOOKS: Readonly<Record<Shelf, { hue: string; icon: string }>> = {
+  'Emergency & medical': { hue: '#c2413b', icon: '✚' },
+  'Survival & practical skills': { hue: '#5f8f3e', icon: '⛺' },
+  'Encyclopedias & reference': { hue: '#3d6fb4', icon: '📚' },
+  'Science, math & textbooks': { hue: '#7d55b8', icon: '🔬' },
+  'Technology & computers': { hue: '#2c8c8c', icon: '💻' },
+  'Video courses & talks': { hue: '#c7772a', icon: '▶' },
+  'Books, literature & culture': { hue: '#9a6b45', icon: '📖' },
+  'Other books': { hue: '#6b665c', icon: '•' },
+};
+
+/** Books, in this order, that make the best "start here" (by Kiwix name, or file name). */
+const START_HERE = [
+  /^opcb-drive-guide/,
+  /^hesperian/,
+  /^wikipedia_en_all/,
+  /^mdwiki/,
+  /^zimgit-post-disaster/,
+  /^wikem/,
+  /^ifixit/,
+];
+
+/**
+ * The book for the banner, with up to three more essentials beside it; undefined for an empty
+ * library. The first of START_HERE that is on the shelf and readable, else the biggest book.
+ */
+export function featuredBook<B extends Pick<LibraryBook, 'name' | 'file' | 'title' | 'readable' | 'sizeBytes'>>(
+  books: readonly B[],
+): { book: B; shelf: Shelf; also: B[] } | undefined {
+  const key = (b: B) => (b.name || b.file.replace(/\.zim$/i, '')).toLowerCase();
+  const picks: B[] = [];
+  for (const re of START_HERE) {
+    const b = books.find((x) => x.readable && re.test(key(x)));
+    if (b && !picks.includes(b)) picks.push(b);
+  }
+  const book = picks[0] ?? [...books].filter((b) => b.readable).sort((a, b) => b.sizeBytes - a.sizeBytes)[0];
+  if (!book) return undefined;
+  return { book, shelf: shelfOf(book), also: picks.filter((b) => b !== book).slice(0, 3) };
+}
+
+const RECENT_KEY = 'opcb.library.recent';
+const MAX_RECENT = 12;
+
+/** The ids of the books opened last, newest first (kept in this window's own storage). */
+export function recentBooks(storage: Pick<Storage, 'getItem'> | undefined = safeStorage()): string[] {
+  try {
+    const v = JSON.parse(storage?.getItem(RECENT_KEY) ?? '[]') as unknown;
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, MAX_RECENT) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Puts a book first in the recent list and returns the list. */
+export function rememberOpened(
+  id: string,
+  storage: Pick<Storage, 'getItem' | 'setItem'> | undefined = safeStorage(),
+): string[] {
+  const next = [id, ...recentBooks(storage).filter((x) => x !== id)].slice(0, MAX_RECENT);
+  try {
+    storage?.setItem(RECENT_KEY, JSON.stringify(next));
+  } catch {
+    /* storage full or refused: the list is kept for this session only */
+  }
+  return next;
+}
+
+function safeStorage(): Storage | undefined {
+  try {
+    return typeof localStorage === 'undefined' ? undefined : localStorage;
+  } catch {
+    return undefined;
+  }
+}
