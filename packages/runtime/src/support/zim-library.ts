@@ -4,6 +4,17 @@ import path from 'node:path';
 import { ZimArchive, ZimError, fileZimSource, htmlToText, type ZimEntry } from '@opcb/offline';
 import type { Logger } from '@opcb/core';
 import { UnavailableError } from '../validate.js';
+import {
+  bestPassage,
+  bookBonus,
+  isListOfMeanings,
+  passageScore,
+  wordCounts,
+  wordWeights,
+  subjectWords,
+  titleQueries,
+  titleScore,
+} from './library-passages.js';
 import type { LibraryBook, LibraryFindAnswer, LibraryFindHit, LibraryFindRequest } from '@opcb/ipc-contract';
 
 /**
@@ -15,6 +26,9 @@ import type { LibraryBook, LibraryFindAnswer, LibraryFindHit, LibraryFindRequest
 
 export const LIBRARY_DIR_NAME = 'library';
 const MAX_BOOKS = 500;
+/** A practical book this small is read through for a question, not only looked up by title. */
+const SMALL_BOOK_ENTRIES = 20_000;
+const SMALL_BOOK_PAGES = 1_500;
 const META_KEYS = ['Title', 'Description', 'Language', 'Date', 'Creator', 'Publisher', 'Name', 'Flavour'] as const;
 
 interface Open {
@@ -239,6 +253,142 @@ export class ZimLibrary {
       }
     if (!books.length) notes.push('no readable ZIM files in the library folder yet');
     return { hits: out, searched, notes };
+  }
+
+  /**
+   * The pages that best answer a question (library-passages.ts): titles looked up by the
+   * question's subject words, the likeliest read, and each scored by how many of the words its
+   * text holds. Each hit's `text` is the stretch of the page where those words are.
+   */
+  async passages(
+    question: string,
+    opts: { max?: number; chars?: number; signal?: AbortSignal; deadlineMs?: number; now?: () => number } = {},
+  ): Promise<LibraryFindAnswer> {
+    const max = opts.max ?? 5;
+    const chars = opts.chars ?? 1500;
+    const now = opts.now ?? Date.now;
+    const deadline = now() + (opts.deadlineMs ?? 40_000);
+    const words = subjectWords(question);
+    const books = (await this.books()).filter((b) => b.readable && b.titleSearch);
+    if (!words.length) return { hits: [], searched: 0, notes: ['the question has no subject words to look up'] };
+    const queries = titleQueries(words);
+    type Cand = { o: Open; e: ZimEntry; title: number; bonus: number };
+    const cands: Cand[] = [];
+    let searched = 0;
+    const notes: string[] = [];
+    // Practical books first, so a slow drive still searches them before the deadline.
+    const order = books.map((b) => ({ b, bonus: bookBonus(b) })).sort((x, y) => y.bonus - x.bonus);
+    for (const { b, bonus } of order) {
+      opts.signal?.throwIfAborted();
+      if (now() > deadline) {
+        notes.push('the search stopped at its time limit; not every book was looked in');
+        break;
+      }
+      const o = await this.byId(b.id);
+      if (!o?.archive) continue;
+      searched++;
+      const seen = new Set<number>();
+      for (const q of queries) {
+        const single = !q.includes(' ');
+        for (const e of await o.archive.titlesStartingWith(q, single ? 40 : 15)) {
+          if (seen.has(e.index)) continue;
+          seen.add(e.index);
+          const title = titleScore(e.title, words);
+          if (title > 0) cands.push({ o, e, title, bonus });
+        }
+      }
+    }
+    cands.sort((a, b) => b.title + b.bonus * 0.3 - (a.title + a.bonus * 0.3) || a.e.title.length - b.e.title.length);
+
+    // Pages read: their text, and how often each subject word is in it.
+    type Page = { hit: LibraryFindHit; text: string; counts: number[]; title: number; bonus: number };
+    const read: Page[] = [];
+    const seenKey = new Set<string>();
+    const consider = (o: Open, key: string, title: string, html: Uint8Array, bonus: number, minShare: number) => {
+      const text = htmlToText(Buffer.from(html).toString('utf8'), 120_000);
+      if (text.length < 80 || isListOfMeanings(text)) return;
+      const counts = wordCounts(text, words);
+      if (counts.filter((c) => c > 0).length < Math.max(1, Math.ceil(words.length * minShare))) return;
+      read.push({
+        hit: { bookId: o.book.id, bookTitle: o.book.title, key, title: title || key },
+        text,
+        counts,
+        title: titleScore(title, words),
+        bonus,
+      });
+    };
+    let looked = 0;
+    for (const c of cands) {
+      if (looked >= 24) break;
+      opts.signal?.throwIfAborted();
+      const a = c.o.archive!;
+      try {
+        const target = await a.resolve(c.e);
+        const key = ZimLibrary.keyOf(a, target);
+        const id = `${c.o.book.id}/${key}`;
+        if (seenKey.has(id)) continue;
+        seenKey.add(id);
+        looked++;
+        if (!(target.mimeType ?? '').startsWith('text/html')) continue;
+        consider(c.o, key, c.e.title, (await a.content(target)).data, c.bonus, 0);
+      } catch {
+        /* a page that cannot be read is passed over */
+      }
+    }
+    // A small practical book (Hesperian's guides, the drive guide) is read through: its pages
+    // are long chapters whose titles do not name everything in them (“dehydration” is inside
+    // “Some very common sicknesses”).
+    for (const { b, bonus } of order) {
+      if (!bonus || now() > deadline) continue;
+      const o = await this.byId(b.id);
+      const a = o?.archive;
+      if (!o || !a || a.header.entryCount > SMALL_BOOK_ENTRIES) continue;
+      let pages = 0;
+      for (let i = 0; i < a.header.entryCount && pages < SMALL_BOOK_PAGES; i++) {
+        opts.signal?.throwIfAborted();
+        if (now() > deadline) break;
+        const e = await a.entry(i);
+        if (
+          e.redirectTo !== undefined ||
+          e.namespace !== a.contentNamespace ||
+          !(e.mimeType ?? '').startsWith('text/html')
+        )
+          continue;
+        pages++;
+        const key = ZimLibrary.keyOf(a, e);
+        const id = `${o.book.id}/${key}`;
+        if (seenKey.has(id)) continue;
+        seenKey.add(id);
+        try {
+          consider(o, key, e.title, (await a.content(e)).data, bonus, 0.5);
+        } catch {
+          /* passed over */
+        }
+      }
+    }
+
+    const weights = wordWeights(
+      read.map((r) => r.counts),
+      words.length,
+    );
+    const scored = read
+      .map((r) => ({ r, score: passageScore({ counts: r.counts, weights, title: r.title, bonus: r.bonus }) }))
+      .sort((x, y) => y.score - x.score);
+    // A page far weaker than the best is left out rather than given to fill a place: a model
+    // handed “Safe” (the locked box) beside “Drinking water” quotes it.
+    const floor = (scored[0]?.score ?? 0) * 0.6;
+    // At most three pages from one book, so one encyclopedia does not fill every place.
+    const perBook = new Map<string, number>();
+    const hits: LibraryFindHit[] = [];
+    for (const { r, score } of scored) {
+      if (score < floor) break;
+      const n = perBook.get(r.hit.bookId) ?? 0;
+      if (n >= 3) continue;
+      perBook.set(r.hit.bookId, n + 1);
+      hits.push({ ...r.hit, text: bestPassage(r.text, words, chars, weights).passage });
+      if (hits.length >= max) break;
+    }
+    return { hits, searched, notes };
   }
 
   async close(): Promise<void> {

@@ -42,3 +42,20 @@ drink?") wants an answer from those books, not from a model's memory — and a w
   decision.
 - A reasoning model's `<think>` block is removed from the text shown.
 - The browser demo and demo mode answer `library.ask` with "asks no model" and contact nothing.
+
+## Amendment — 0.7.7 (2026-12-05): finding the pages
+
+On the drive with 91 books, 0.7.6 answered “How do I make water safe to drink?” from the articles
+titled “Make” and “Safe”: the whole question went to the title search and the shortest titles won.
+From 0.7.7 the runtime finds pages with `ZimLibrary.passages` (support/library-passages.ts):
+
+- The question is cut to its subject words (“water”, “safe”, “drink”); titles are looked up by all of
+  them, each pair and each word (and “drinking water”), practical books first, for at most 40 s.
+- The likeliest pages are read, and so are all the pages of a small practical book (under 20,000
+  entries: Hesperian's guides, the drive guide), whose chapter titles do not name everything in them.
+- Each page is scored by the subject words its text holds, a word weighing more the fewer pages hold
+  it; disambiguation pages are left out, as is any page scoring under 60 % of the best, and at most
+  three pages come from one book.
+- The model gets the stretch of each page where those words are, not only its first lines.
+
+The channel, the request, the answer and every rule above are unchanged.

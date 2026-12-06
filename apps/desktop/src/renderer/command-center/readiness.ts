@@ -137,8 +137,12 @@ export function evaluateReadiness(input: ReadinessInput): ReadinessItem[] {
           `${s.books.length} book${s.books.length === 1 ? '' : 's'} at ${s.endpoint}.${refsText}`,
         ),
       });
-    else if (input.shelf === undefined && !input.services)
+    else if (input.shelf == null && !input.services)
       out.push({ ...base, status: 'unavailable', reason: 'The library has not been looked at yet.' });
+    else if (input.shelf == null)
+      // Not read yet: a large library on a USB drive takes a minute or two the first time, and
+      // “no books” then was wrong (0.7.6 on the drive copy).
+      out.push({ ...base, status: 'unavailable', reason: 'The library is still being read.' });
     else if (refs)
       out.push({
         ...base,

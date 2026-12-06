@@ -164,3 +164,18 @@ function safeStorage(): Storage | undefined {
     return undefined;
   }
 }
+
+/** A cover picture's RGBA pixels of which fewer than 2 % are both visible and darker than near-white. */
+export function pixelsLookBlank(rgba: ArrayLike<number>): boolean {
+  const n = Math.floor(rgba.length / 4);
+  if (!n) return true;
+  let ink = 0;
+  for (let i = 0; i < n; i++) {
+    const r = rgba[i * 4]!;
+    const g = rgba[i * 4 + 1]!;
+    const b = rgba[i * 4 + 2]!;
+    const a = rgba[i * 4 + 3]!;
+    if (a > 32 && 0.299 * r + 0.587 * g + 0.114 * b < 235) ink++;
+  }
+  return ink / n < 0.02;
+}

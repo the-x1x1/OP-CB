@@ -5,6 +5,7 @@ import { useCC, useShellFacts } from './use-cc.js';
 import { bytesText, etaText } from './map-download-panel.js';
 import { catalogCountText, flavourText } from './catalog-text.js';
 import { LibraryBrowser } from './library-browser.js';
+import { answerBlocks, type Inline } from './answer-text.js';
 
 /**
  * The built-in library (2026-10-30): ZIM files OP-CB opens itself, the public-domain
@@ -26,6 +27,11 @@ export function BuiltInLibrary() {
       {cc.shelfProblem ? <p className="wv-cc-problem">{cc.shelfProblem}</p> : null}
       {books.length ? (
         <LibraryBrowser books={books} />
+      ) : shelf === null && !cc.shelfProblem ? (
+        <p>
+          Reading the library… Every book is opened once to list it; a large library on a USB drive can take a minute or
+          two the first time.
+        </p>
       ) : (
         <p>
           No books in the library yet. Put .zim files in the library folder, or download them below (the starter
@@ -36,8 +42,8 @@ export function BuiltInLibrary() {
         <Button size="sm" variant="ghost" onClick={() => void store.openLibrary({ kind: 'folder' })}>
           Open the library folder
         </Button>
-        <Button size="sm" variant="ghost" onClick={() => void store.refreshShelf()}>
-          Look again
+        <Button size="sm" variant="ghost" disabled={cc.shelfLoading} onClick={() => void store.refreshShelf()}>
+          {cc.shelfLoading ? 'Looking…' : 'Look again'}
         </Button>
         {shelf?.freeBytes !== undefined ? (
           <span className="wv-cc-muted">{bytesText(shelf.freeBytes)} free on that drive</span>
@@ -109,7 +115,7 @@ export function AskLibrary() {
           <div className="wv-cc-answer__label">
             {a.grounded ? `Answer from ${a.sources.length} library pages (${a.model})` : 'No answer'}
           </div>
-          {a.ok ? <p className="wv-cc-pre">{a.text}</p> : <p className="wv-cc-problem">{a.message}</p>}
+          {a.ok ? <AnswerText text={a.text ?? ''} /> : <p className="wv-cc-problem">{a.message}</p>}
           {a.sources.length ? (
             <ol>
               {a.sources.map((s) => (
@@ -367,6 +373,59 @@ export function DownloadState() {
         </Button>
       ) : null}
       {cc.libraryNote ? <p className="wv-cc-problem">{cc.libraryNote}</p> : null}
+    </div>
+  );
+}
+
+function InlineText({ parts }: { parts: Inline[] }) {
+  return (
+    <>
+      {parts.map((p, i) =>
+        p.kind === 'strong' ? (
+          <strong key={i}>{p.text}</strong>
+        ) : p.kind === 'em' ? (
+          <em key={i}>{p.text}</em>
+        ) : p.kind === 'code' ? (
+          <code key={i}>{p.text}</code>
+        ) : (
+          <span key={i}>{p.text}</span>
+        ),
+      )}
+    </>
+  );
+}
+
+/** The model's answer, its Markdown shown as headings, lists and emphasis (answer-text.ts). */
+function AnswerText({ text }: { text: string }) {
+  return (
+    <div className="wv-cc-answer__text">
+      {answerBlocks(text).map((b, i) =>
+        b.kind === 'heading' ? (
+          <h4 key={i}>
+            <InlineText parts={b.parts} />
+          </h4>
+        ) : b.kind === 'para' ? (
+          <p key={i}>
+            <InlineText parts={b.parts} />
+          </p>
+        ) : b.ordered ? (
+          <ol key={i} start={b.start}>
+            {b.items.map((it, j) => (
+              <li key={j}>
+                <InlineText parts={it} />
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <ul key={i}>
+            {b.items.map((it, j) => (
+              <li key={j}>
+                <InlineText parts={it} />
+              </li>
+            ))}
+          </ul>
+        ),
+      )}
     </div>
   );
 }

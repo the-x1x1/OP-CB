@@ -69,6 +69,8 @@ export interface CommandCenterState {
   shelf: LibraryShelf | null;
   /** Why the shelf could not be read the last time it was asked for (a folder on a drive that is gone). */
   shelfProblem?: string | undefined;
+  /** The shelf is being read (the first look at a large library on a USB drive takes a minute or two). */
+  shelfLoading: boolean;
   libraryDownload: LibraryDownloadStatus;
   /** Why the last stop of a library download could not be asked (cleared by the next start or stop). */
   libraryNote?: string | undefined;
@@ -92,6 +94,7 @@ export const INITIAL_CC_STATE: CommandCenterState = {
   meshBusy: false,
   mapDownload: { phase: 'idle' },
   shelf: null,
+  shelfLoading: false,
   libraryDownload: { phase: 'idle' },
 };
 
@@ -371,14 +374,15 @@ export class CommandCenterStore {
 
   async refreshShelf(): Promise<LibraryShelf | null> {
     const latest = this.ask('shelf');
+    this.set({ shelfLoading: true });
     try {
       const shelf = await this.client.request('library.shelf', undefined);
       if (!latest()) return this.state.shelf;
-      this.set({ shelf, shelfProblem: undefined });
+      this.set({ shelf, shelfProblem: undefined, shelfLoading: false });
       return shelf;
     } catch (err) {
       // Said beside the list: the books last read stay, and the reason they may not be all.
-      if (latest()) this.set({ shelfProblem: describeError(err) });
+      if (latest()) this.set({ shelfProblem: describeError(err), shelfLoading: false });
       return this.state.shelf;
     }
   }

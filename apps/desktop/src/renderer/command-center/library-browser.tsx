@@ -4,6 +4,7 @@ import { Button } from '@opcb/ui';
 import { useCC } from './use-cc.js';
 import { bytesText } from './map-download-panel.js';
 import {
+  pixelsLookBlank,
   SHELF_LOOKS,
   featuredBook,
   recentBooks,
@@ -214,6 +215,9 @@ function Row({
 function Cover({ book, onOpen }: { book: LibraryBook; onOpen: (id: string) => void }) {
   const look = SHELF_LOOKS[shelfOf(book)];
   const why = book.problem ?? (book.readable ? undefined : 'OP-CB cannot open this file');
+  // A book's picture that is all white or see-through shows as an empty tile on the white art
+  // square (the Army Publishing Directorate's, 0.7.6): its letters are shown instead.
+  const [blank, setBlank] = useState(false);
   return (
     <button
       type="button"
@@ -224,8 +228,8 @@ function Cover({ book, onOpen }: { book: LibraryBook; onOpen: (id: string) => vo
       aria-disabled={!book.readable}
     >
       <span className="wv-lib__art">
-        {book.illustration ? (
-          <img src={book.illustration} alt="" />
+        {book.illustration && !blank ? (
+          <img src={book.illustration} alt="" onLoad={(e) => setBlank(imageLooksBlank(e.currentTarget))} />
         ) : (
           <span className="wv-lib__mono">{monogram(book.title)}</span>
         )}
@@ -244,6 +248,23 @@ function Cover({ book, onOpen }: { book: LibraryBook; onOpen: (id: string) => vo
       {why ? <span className="wv-lib__warn">{why}</span> : null}
     </button>
   );
+}
+
+/** Whether a loaded picture has (almost) nothing on it to see: white or see-through. */
+function imageLooksBlank(img: HTMLImageElement): boolean {
+  try {
+    const w = Math.min(64, img.naturalWidth || 48);
+    const h = Math.min(64, img.naturalHeight || 48);
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const g = c.getContext('2d');
+    if (!g) return false;
+    g.drawImage(img, 0, 0, w, h);
+    return pixelsLookBlank(g.getImageData(0, 0, w, h).data);
+  } catch {
+    return false;
+  }
 }
 
 /** One or two capital letters from a title, for a cover without a picture. */

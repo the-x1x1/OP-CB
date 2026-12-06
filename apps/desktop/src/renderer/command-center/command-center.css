@@ -967,9 +967,33 @@ button.wv-cc-chip:disabled {
   opacity: 0.5;
 }
 
-/* Ask the library: the model's answer keeps its own line breaks. */
-.wv-cc-answer .wv-cc-pre {
-  white-space: pre-wrap;
+/* Ask the library: the model's answer, its Markdown shown as headings and lists (answer-text.ts). */
+.wv-cc-answer__text {
+  line-height: 1.5;
+}
+
+.wv-cc-answer__text h4 {
+  margin: var(--wv-space-3) 0 var(--wv-space-1);
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.wv-cc-answer__text h4:first-child {
+  margin-top: 0;
+}
+
+.wv-cc-answer__text p {
+  margin: 0 0 var(--wv-space-2);
+}
+
+.wv-cc-answer__text ol,
+.wv-cc-answer__text ul {
+  margin: 0 0 var(--wv-space-2);
+  padding-left: 1.4em;
+}
+
+.wv-cc-answer__text code {
+  font-family: var(--wv-font-mono);
 }
 
 /* ---- The library as a wall of covers (library-browser.tsx) ---------------------------------- */

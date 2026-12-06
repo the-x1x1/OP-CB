@@ -1,6 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { featuredBook, recentBooks, rememberOpened, shelfOf, shelvesOf } from './library-categories.js';
+import {
+  featuredBook,
+  pixelsLookBlank,
+  recentBooks,
+  rememberOpened,
+  shelfOf,
+  shelvesOf,
+} from './library-categories.js';
 
 const book = (name: string | undefined, file: string, title = file) => ({ ...(name ? { name } : {}), file, title });
 
@@ -73,4 +80,13 @@ test('continue reading: newest first, no repeats, at most twelve, damaged storag
   assert.equal(recentBooks(s).length, 12);
   store.set('opcb.library.recent', '{not json');
   assert.deepEqual(recentBooks(s), []);
+});
+
+test('library: a cover picture that is all white or see-through is taken as blank', () => {
+  const px = (r: number, g: number, b: number, a: number, n: number) =>
+    Array.from({ length: n }, () => [r, g, b, a]).flat();
+  assert.equal(pixelsLookBlank(px(255, 255, 255, 255, 100)), true);
+  assert.equal(pixelsLookBlank(px(0, 0, 0, 0, 100)), true);
+  assert.equal(pixelsLookBlank([...px(255, 255, 255, 255, 90), ...px(20, 40, 120, 255, 10)]), false);
+  assert.equal(pixelsLookBlank([]), true);
 });

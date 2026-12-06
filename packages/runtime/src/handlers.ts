@@ -1005,7 +1005,8 @@ export function createHandlers(core: RuntimeCore): RequestHandlers {
         };
       const answer = await askLibrary(
         {
-          find: (q) => core.zimLibrary.find(q),
+          passages: (q, max, chars, signal) =>
+            core.zimLibrary.passages(q, { max, chars, ...(signal ? { signal } : {}) }),
           searchReferences: (q, signal) => core.libraryDownloads.searchReferences(q, signal),
           referencePage: (id, page) => core.libraryDownloads.referencePage(id, page),
           generate: (model, prompt, signal) => core.localServices.generate(model, prompt, signal),

@@ -8,7 +8,7 @@ const burns = 'Burns. Cool the burn at once with clean cold water for at least 1
 function deps(over: Partial<LibraryAskDeps> = {}, prompts: string[] = []): LibraryAskDeps {
   let t = 1_000;
   return {
-    find: async (): Promise<LibraryFindAnswer> => ({
+    passages: async (): Promise<LibraryFindAnswer> => ({
       hits: [
         { bookId: 'a'.repeat(32), bookTitle: 'Where There Is No Doctor', key: 'wtnd/10', title: 'Burns', text: burns },
         { bookId: 'a'.repeat(32), bookTitle: 'Where There Is No Doctor', key: 'wtnd/x', title: 'Burn', text: 'short' },
@@ -59,7 +59,7 @@ test('library question: nothing found → the model is not asked, and the answer
   const a = await askLibrary(
     deps(
       {
-        find: async () => ({ hits: [], searched: 4, notes: [] }),
+        passages: async () => ({ hits: [], searched: 4, notes: [] }),
         searchReferences: async () => ({ hits: [], searched: 1, unreadable: [] }),
       },
       prompts,
