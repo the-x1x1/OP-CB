@@ -1,4 +1,4 @@
-# Known limitations — 0.7.6
+# Known limitations — 0.7.7
 
 Each line is a limitation a user or operator can run into. Classification follows the
 directive's blocker taxonomy: `SIGNING_REQUIRED`, `AUTH_REQUIRED`, `HARDWARE_REQUIRED`,
@@ -356,6 +356,16 @@ directive's blocker taxonomy: `SIGNING_REQUIRED`, `AUTH_REQUIRED`, `HARDWARE_REQ
   licence record, which is not in the registry until you confirm its terms (use
   `--pmtiles-only` meanwhile). A Martin server can be read by the tool, not chosen as the
   app's basemap.
+
+## 0.7.7
+
+- Ask the library reads every page only of small practical books (under 20,000 entries); in the big
+  ones (Wikipedia, WikiMed, the Q&A sites) it still finds pages by their titles, so a subject that is
+  only inside a long article of a big book is missed. There is still no full-text index.
+- On a laptop without a graphics card a library answer takes two to three minutes with qwen3:8b
+  (about 6 tokens a second on the reference laptop); the search itself is up to 40 s on a USB drive.
+- The first look at a library of about 90 books on a USB drive takes one to two minutes after each
+  start of the app; later looks are quick.
 
 ## 0.7.6
 

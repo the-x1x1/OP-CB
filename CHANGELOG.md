@@ -5,6 +5,22 @@ Versioning: [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.7] — 2026-12-05
+
+What testing 0.7.6 on the drive with 91 books found, fixed.
+
+- **Ask the library finds the right pages.** A question is cut to its subject words; titles are looked
+  up by those words and their pairs, the likely pages and every page of a small practical book
+  (Hesperian's guides, the drive guide) are read, and each is scored by the words its text holds
+  (ADR-015 amendment). 0.7.6 answered “How do I make water safe to drink?” from the articles titled
+  “Make” and “Safe”. The model now gets the part of each page about the question, not its first lines.
+- **Answers read as written.** The model's headings, lists, bold and italics are shown as such, not as
+  `**` marks; still as text, never as markup.
+- **The first look at a large library** says “Reading the library…” instead of “No books in the library
+  yet”, and waits up to five minutes (91 books on a USB drive took about two; the request gave up at
+  one). The readiness check says the library is still being read.
+- **A blank cover picture** (all white or see-through) shows the book's letters instead.
+
 ## [0.7.6] — 2026-12-04
 
 The library made to browse: covers by subject, a start-here banner and questions answered from
