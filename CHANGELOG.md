@@ -5,6 +5,16 @@ Versioning: [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.8] — 2026-12-05
+
+From retesting 0.7.7 on the drive.
+
+- **One article once in a library answer.** WikiMed and MDWiki are the same encyclopedia, so 0.7.7 could
+  give “Safe drinking water” from both and spend two of the eight places on one article. Pages with the
+  same title are now given once.
+- **Bullet lists in an answer show their bullets.** The base style took the marks off every list, so a
+  model's “Warnings” list read as loose lines.
+
 ## [0.7.7] — 2026-12-05
 
 What testing 0.7.6 on the drive with 91 books found, fixed.

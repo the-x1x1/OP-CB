@@ -992,6 +992,11 @@ button.wv-cc-chip:disabled {
   padding-left: 1.4em;
 }
 
+/* The base style takes list marks off every list; an answer's lists keep theirs. */
+.wv-cc-answer__text ul {
+  list-style: disc;
+}
+
 .wv-cc-answer__text code {
   font-family: var(--wv-font-mono);
 }

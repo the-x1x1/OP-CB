@@ -106,7 +106,8 @@ test('library passages: a question finds the pages about its subject, not the on
       'the passage is the part about the question, not the start',
     );
     assert.ok((drinking.text ?? '').length <= 300);
-    assert.equal(r.searched, 2);
+    assert.equal(titles.filter((t) => t === 'Drinking water').length, 1, 'one article once');
+    assert.equal(r.searched, 3);
     // A small practical book is read through: the chapter's title does not name the subject.
     const d = await lib.passages('What are the signs of dehydration in a baby?', { max: 3, chars: 300 });
     assert.equal(d.hits[0]?.title, 'Some very common sicknesses (Where There Is No Doctor)');

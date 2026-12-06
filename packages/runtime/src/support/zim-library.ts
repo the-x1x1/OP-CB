@@ -379,12 +379,18 @@ export class ZimLibrary {
     const floor = (scored[0]?.score ?? 0) * 0.6;
     // At most three pages from one book, so one encyclopedia does not fill every place.
     const perBook = new Map<string, number>();
+    // One article once: WikiMed and MDWiki are the same encyclopedia, and editions of one book
+    // share their titles (0.7.7 gave “Safe drinking water” from both).
+    const titles = new Set<string>();
     const hits: LibraryFindHit[] = [];
     for (const { r, score } of scored) {
       if (score < floor) break;
+      const same = r.hit.title.toLowerCase().replace(/\s+/g, ' ').trim();
+      if (titles.has(same)) continue;
       const n = perBook.get(r.hit.bookId) ?? 0;
       if (n >= 3) continue;
       perBook.set(r.hit.bookId, n + 1);
+      titles.add(same);
       hits.push({ ...r.hit, text: bestPassage(r.text, words, chars, weights).passage });
       if (hits.length >= max) break;
     }
