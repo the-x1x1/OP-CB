@@ -87,6 +87,11 @@ test('library passages: a question finds the pages about its subject, not the on
     const dir = path.join(h.dataDir, 'library');
     await fs.mkdir(dir, { recursive: true });
     await fs.writeFile(path.join(dir, 'encyclopedia.zim'), buildZim(encyclopedia, { minor: 2, uuid: '1'.repeat(32) }));
+    // The same encyclopedia twice (as WikiMed and MDWiki are): its article is given once.
+    await fs.writeFile(
+      path.join(dir, 'encyclopedia-copy.zim'),
+      buildZim(encyclopedia, { minor: 2, uuid: '3'.repeat(32) }),
+    );
     await fs.writeFile(
       path.join(dir, 'hesperian_en_all_2026-12.zim'),
       buildZim(health, { minor: 2, uuid: '2'.repeat(32) }),
