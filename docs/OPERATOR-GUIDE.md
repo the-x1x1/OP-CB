@@ -321,8 +321,8 @@ with its uncertainty. Nodes without a position are counted in Source Health but 
 Text messages are never read: their words reach no record, log or observation. The mesh can
 carry other people's nodes, so this source's data stays on the computer — no export, packs or
 redistribution. A node can also be plugged in by USB, with no network at all: put its serial port
-in the source's "Node plugged in by USB" setting — on Windows its COM port as Device Manager shows
-it under Ports (e.g. `COM5`), on Linux its `/dev/serial/by-id/…` name. On Windows OP-CB opens the
+in the source's "Node plugged in by USB" setting — on Windows its COM port (e.g. `COM5`; Settings →
+Diagnostics lists them), on Linux its `/dev/serial/by-id/…` name. On Windows OP-CB opens the
 port through Windows PowerShell (built into Windows 10 and 11). Only one program can use the port:
 close the Meshtastic web app or CLI first. A node over Bluetooth is not read.
 

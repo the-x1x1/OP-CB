@@ -13,7 +13,12 @@ Versioning: [semantic versioning](https://semver.org/).
   serial API Node can use and OP-CB adds no native module, so the port is opened by Windows
   PowerShell's built-in serial class, started with a fixed script that only passes bytes (ADR-003
   amendment 2026-12-06). DTR and RTS are held off so opening the port does not restart an ESP32. A
-  busy port says another program has it (close the Meshtastic web app first).
+  busy port says another program has it (close the Meshtastic web app first). Tested against a
+  stand-in for the bridge; not yet against a radio on a real COM port.
+- **Diagnostics on Windows lists the radios plugged in.** Settings → Diagnostics now shows each COM
+  port (naming the CP210x/CH9102 chips ESP32 radios use, and the setting to put it in) and any
+  RTL-SDR stick, with whether it has the WinUSB driver SDR programs need or what to do in Zadig.
+  Before, this was Linux only.
 
 ## [0.7.8] — 2026-12-05
 

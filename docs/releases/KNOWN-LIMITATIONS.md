@@ -361,10 +361,11 @@ directive's blocker taxonomy: `SIGNING_REQUIRED`, `AUTH_REQUIRED`, `HARDWARE_REQ
 
 - On Windows a Meshtastic node over USB is read through Windows PowerShell (`System.IO.Ports`);
   where PowerShell is removed or blocked by policy, the source says so and the node must be read
-  over Wi-Fi. The bridge was checked against a LilyGO T-Beam v1.2 (CH9102) on the reference
-  laptop before release; other boards and USB chips are untested on Windows.
-- Settings → Diagnostics still lists serial ports on Linux only; on Windows find the COM port in
-  Device Manager under Ports.
+  over Wi-Fi. It is tested against a stand-in for the bridge, not yet against a radio on a real
+  COM port (the T-Beam was not to hand). `HARDWARE_REQUIRED`
+- Settings → Diagnostics on Windows lists COM ports and RTL-SDR sticks (with whether the stick
+  has the WinUSB driver) from the Plug and Play list, through Windows PowerShell; it is refreshed at
+  most every 30 s.
 
 ## 0.7.8
 

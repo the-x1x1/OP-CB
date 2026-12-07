@@ -63,7 +63,7 @@ export const MESHTASTIC_LOCAL_MANIFEST: ProviderManifest = {
       placeholder: 'COM5 or /dev/serial/by-id/usb-…',
       defaultLabel: 'None (use the network settings below)',
       description:
-        "The node's USB serial port. Windows: its COM port, as Device Manager shows it under Ports (e.g. COM5). Linux: best by its stable name under /dev/serial/by-id (Settings → Diagnostics lists the ports). When set, OP-CB reads the node over USB and the network settings are not used.",
+        "The node's USB serial port (Settings → Diagnostics lists the ports). Windows: its COM port, e.g. COM5. Linux: best by its stable name under /dev/serial/by-id. When set, OP-CB reads the node over USB and the network settings are not used.",
     },
     {
       key: 'host',

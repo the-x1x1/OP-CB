@@ -107,6 +107,7 @@ import { inProcessHostBridge } from './deps.js';
 import { RuntimeEmitter } from './support/emitter.js';
 import { KpIndex } from './support/kp-index.js';
 import { hardwareLines, scanLocalHardware } from './support/local-hardware.js';
+import { scanWindowsHardware } from './support/local-hardware-windows.js';
 import { readPower } from './support/power.js';
 import { JsonDocStore } from './support/json-doc-store.js';
 import {
@@ -1032,18 +1033,21 @@ export class RuntimeCore {
                 : 'starts on the first camera stream request',
             },
           ];
-          const scan = this.deps.hardwareScan ?? (process.platform === 'linux' ? () => scanLocalHardware() : undefined);
+          const hardwareScan = this.deps.hardwareScan ?? (process.platform === 'linux' ? scanLocalHardware : undefined);
+          const scan = hardwareScan
+            ? () => hardwareScan().then(hardwareLines)
+            : process.platform === 'win32'
+              ? () => scanWindowsHardware()
+              : undefined;
           if (scan)
             out.push(
-              ...(await scan()
-                .then(hardwareLines)
-                .catch((err: unknown) => [
-                  {
-                    id: 'hardware',
-                    status: 'error' as const,
-                    message: `could not read USB devices: ${errorText(err)}`,
-                  },
-                ])),
+              ...(await scan().catch((err: unknown) => [
+                {
+                  id: 'hardware',
+                  status: 'error' as const,
+                  message: `could not read USB devices: ${errorText(err)}`,
+                },
+              ])),
             );
           for (const line of this.extraDiagnostics) {
             const entry = line();
