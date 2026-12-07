@@ -5,6 +5,16 @@ Versioning: [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.9] — 2026-12-06
+
+- **A Meshtastic radio over USB on Windows.** Settings → Sources → Meshtastic mesh → "Node plugged
+  in by USB" now takes a COM port (e.g. `COM5`) on Windows as well as a `/dev/serial/by-id` name on
+  Linux, so a radio on its cable shows on the map with no Wi-Fi and no network. Windows has no
+  serial API Node can use and OP-CB adds no native module, so the port is opened by Windows
+  PowerShell's built-in serial class, started with a fixed script that only passes bytes (ADR-003
+  amendment 2026-12-06). DTR and RTS are held off so opening the port does not restart an ESP32. A
+  busy port says another program has it (close the Meshtastic web app first).
+
 ## [0.7.8] — 2026-12-05
 
 From retesting 0.7.7 on the drive.

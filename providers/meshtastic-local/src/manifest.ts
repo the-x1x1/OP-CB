@@ -21,7 +21,7 @@ export const MESHTASTIC_LOCAL_MANIFEST: ProviderManifest = {
   name: 'Meshtastic mesh (your node over USB or TCP)',
   version: '0.1.0',
   description:
-    "Nodes of the user's own Meshtastic mesh, read from one of their nodes plugged into this computer by USB (Linux) or over its TCP client API (loopback, or the one host named). Positions, node info and telemetry; text messages are never read. Nothing leaves the network.",
+    "Nodes of the user's own Meshtastic mesh, read from one of their nodes plugged into this computer by USB (Linux, Windows) or over its TCP client API (loopback, or the one host named). Positions, node info and telemetry; text messages are never read. Nothing leaves the network.",
   objectTypes: ['sensor'],
   categories: ['infrastructure'],
   transport: 'hardware',
@@ -59,11 +59,11 @@ export const MESHTASTIC_LOCAL_MANIFEST: ProviderManifest = {
       key: 'serialPort',
       label: 'Node plugged in by USB',
       kind: 'string',
-      platforms: ['linux'],
-      placeholder: '/dev/serial/by-id/usb-…',
+      platforms: ['linux', 'win32'],
+      placeholder: 'COM5 or /dev/serial/by-id/usb-…',
       defaultLabel: 'None (use the network settings below)',
       description:
-        "Linux: the node's USB serial port, best by its stable name under /dev/serial/by-id (Settings → Diagnostics lists the ports). When set, OP-CB reads the node over USB and the network settings are not used.",
+        "The node's USB serial port. Windows: its COM port, as Device Manager shows it under Ports (e.g. COM5). Linux: best by its stable name under /dev/serial/by-id (Settings → Diagnostics lists the ports). When set, OP-CB reads the node over USB and the network settings are not used.",
     },
     {
       key: 'host',

@@ -199,7 +199,7 @@ export interface ProviderSettingDefinition {
   helpUrl?: string;
   /**
    * The platforms the setting works on (Node's `process.platform` names), when not all: a
-   * USB serial port is Linux only. The interface shows it greyed, with why, elsewhere; the
+   * USB serial port works on Linux and Windows only. The interface shows it greyed, with why, elsewhere; the
    * provider still refuses the value on its own (an UNSUPPORTED error), this is only the sign.
    */
   platforms?: Array<'linux' | 'win32' | 'darwin'>;

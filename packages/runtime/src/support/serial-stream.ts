@@ -3,11 +3,12 @@ import { execFile } from 'node:child_process';
 import { constants as fsConstants, promises as fsp, close as fsClose, open as fsOpen, write as fsWrite } from 'node:fs';
 import tty from 'node:tty';
 import { ProviderError, type ByteStreamEvents, type ByteStreamHandle } from '@opcb/provider-sdk';
+import { WINDOWS_SERIAL_PORT, openWindowsSerialStream, type SerialBridge } from './serial-stream-windows.js';
 
 /**
  * A USB serial port to a device on this computer (ADR-003 amendment 2026-10-08,
  * `ProviderLocalAccess.openSerialStream`; docs/cyberdeck M4) — a Meshtastic node plugged in by
- * cable. Linux only. The same rules as a TCP byte stream: reads handed over as they come, capped
+ * cable. Linux here; Windows (`COM<n>`) in serial-stream-windows.ts (amendment 2026-12-06). The same rules as a TCP byte stream: reads handed over as they come, capped
  * per second (the rest dropped and counted); writes small and rare (a request now and then).
  *
  * Only the one path the operator named is touched, and only if it is a USB serial device:
@@ -36,6 +37,8 @@ export interface SerialStreamOptions {
   isAllowedDevice?: (resolved: string) => boolean;
   /** Tests: the line setup (defaults to `stty`). */
   configure?: (device: string, baudRate: number) => Promise<void>;
+  /** Tests (Windows): a stand-in for the PowerShell bridge. */
+  startBridge?: (port: string, baudRate: number) => SerialBridge;
 }
 
 function stty(device: string, baudRate: number): Promise<void> {
@@ -74,11 +77,30 @@ export async function openSerialStream(
   events: ByteStreamEvents,
   o: SerialStreamOptions,
 ): Promise<ByteStreamHandle> {
-  if ((o.platform ?? process.platform) !== 'linux')
-    throw new ProviderError('UNSUPPORTED', 'serial ports are read on Linux; elsewhere use the node over TCP', {
-      retryable: false,
-    });
+  const platform = o.platform ?? process.platform;
   const path = typeof target.path === 'string' ? target.path.trim() : '';
+  if (platform === 'win32') {
+    if (!(o.isAllowedPath ?? ((p: string) => WINDOWS_SERIAL_PORT.test(p)))(path))
+      throw new ProviderError(
+        'HOST_NOT_ALLOWED',
+        `${path || '(none)'} is not a serial port name: use the COM port Device Manager shows under "Ports", e.g. COM5`,
+        { retryable: false },
+      );
+    if (!SERIAL_BAUD_RATES.has(target.baudRate))
+      throw new ProviderError('HOST_NOT_ALLOWED', `unsupported baud rate ${target.baudRate}`, { retryable: false });
+    return openWindowsSerialStream({ path, baudRate: target.baudRate }, events, {
+      maxBytesPerSecond: o.maxBytesPerSecond,
+      maxWriteBytes: o.maxWriteBytes,
+      maxWritesPerMinute: o.maxWritesPerMinute,
+      ...(o.startBridge ? { startBridge: o.startBridge } : {}),
+    });
+  }
+  if (platform !== 'linux')
+    throw new ProviderError(
+      'UNSUPPORTED',
+      'serial ports are read on Linux and Windows; elsewhere use the node over TCP',
+      { retryable: false },
+    );
   if (!(o.isAllowedPath ?? ((p: string) => SERIAL_PATH.test(p)))(path))
     throw new ProviderError(
       'HOST_NOT_ALLOWED',

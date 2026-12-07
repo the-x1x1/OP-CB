@@ -101,7 +101,7 @@ export interface MeshtasticLocalOptions {
 export interface MeshtasticLocalSettings {
   host: string;
   port: number;
-  /** A USB serial port (Linux): when set, the node is read over USB and host/port are not used. */
+  /** A USB serial port (Linux path or Windows COM<n>): when set, the node is read over USB and host/port are not used. */
   serialPort?: string;
 }
 
@@ -297,7 +297,7 @@ export class MeshtasticLocalProvider implements WorldProvider, TestMessageSource
     };
     try {
       if (serialPort) {
-        // A node plugged in by USB (Linux): only that port; the runtime refuses anything else.
+        // A node plugged in by USB (Linux, Windows): only that port; the runtime refuses anything else.
         const openSerial = this.context.local.openSerialStream?.bind(this.context.local);
         if (!openSerial)
           throw new ProviderError('UNSUPPORTED', 'this host cannot open serial ports', { retryable: false });
@@ -591,7 +591,7 @@ export class MeshtasticLocalProvider implements WorldProvider, TestMessageSource
       this.connect(session).catch((err: unknown) => {
         if (session.closed) return;
         session.emit([], { snapshot: false });
-        // A setting that can never work (a serial port off Linux, a path that is not a USB
+        // A setting that can never work (a serial port on macOS, a path that is not a USB
         // serial device) stays an error until the setting changes.
         if (err instanceof ProviderError && !err.retryable) return;
         this.scheduleReconnect(session, session.retryMs);

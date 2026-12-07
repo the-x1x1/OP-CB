@@ -307,7 +307,7 @@ export interface LocalAccessOptions {
   /** Writes a byte stream may make per minute (default 60). */
   maxWritesPerMinute?: number;
   /** Tests: serial stream hooks (a pseudo-terminal as the device, no `stty`). */
-  serial?: Partial<Pick<SerialStreamOptions, 'isAllowedPath' | 'isAllowedDevice' | 'configure' | 'platform'>>;
+  serial?: Partial<Omit<SerialStreamOptions, 'maxBytesPerSecond' | 'maxWriteBytes' | 'maxWritesPerMinute'>>;
 }
 
 const DEFAULT_MAX_FILE_BYTES = 32 * 1024 * 1024;

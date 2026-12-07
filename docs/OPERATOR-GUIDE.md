@@ -285,7 +285,7 @@ things it has on the map:
   their phones (off unless you choose it; not kept in history). **Connect** saves the token to
   the operating system's secure store and switches the chosen ones on.
 - **Radios**: an RTL-SDR decoding aircraft (readsb or dump1090) or ships (an AIS decoder
-  sending NMEA over TCP), and a Meshtastic node on your network — or, on Linux, plugged in by
+  sending NMEA over TCP), and a Meshtastic node on your network — or plugged in by
   USB. **Address** opens each one's own settings.
 - **Boat**: NMEA 2000 through your gateway.
 - **Weather station and air**: a Davis WeatherLink Live and a PurpleAir sensor.
@@ -320,8 +320,11 @@ with its uncertainty. Nodes without a position are counted in Source Health but 
 
 Text messages are never read: their words reach no record, log or observation. The mesh can
 carry other people's nodes, so this source's data stays on the computer — no export, packs or
-redistribution. On Linux a node can also be plugged in by USB (its serial port in the source's
-settings); a node over Bluetooth is not read.
+redistribution. A node can also be plugged in by USB, with no network at all: put its serial port
+in the source's "Node plugged in by USB" setting — on Windows its COM port as Device Manager shows
+it under Ports (e.g. `COM5`), on Linux its `/dev/serial/by-id/…` name. On Windows OP-CB opens the
+port through Windows PowerShell (built into Windows 10 and 11). Only one program can use the port:
+close the Meshtastic web app or CLI first. A node over Bluetooth is not read.
 
 The radio's firmware version, region and preset are shown in the source's status. OP-CB
 transmits one thing through it: a test message to one radio, from Command Center →

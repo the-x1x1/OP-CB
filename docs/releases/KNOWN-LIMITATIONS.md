@@ -1,4 +1,4 @@
-# Known limitations — 0.7.8
+# Known limitations — 0.7.9
 
 Each line is a limitation a user or operator can run into. Classification follows the
 directive's blocker taxonomy: `SIGNING_REQUIRED`, `AUTH_REQUIRED`, `HARDWARE_REQUIRED`,
@@ -83,8 +83,8 @@ directive's blocker taxonomy: `SIGNING_REQUIRED`, `AUTH_REQUIRED`, `HARDWARE_REQ
   Norway's open AIS stream is a raw TCP connection to a public address, which providers are
   not allowed to open, and the other open sources found are historical or need membership
   (docs/legal/DATA-SOURCE-LICENSES.md, "Ship and aircraft sources considered on 2026-09-28").
-- The Meshtastic source reads a node over TCP only (Wi-Fi or Ethernet, or `meshtasticd`); a
-  node on USB or Bluetooth is not read yet. Its decoder is tested against messages encoded by
+- The Meshtastic source reads a node over TCP (Wi-Fi or Ethernet, or `meshtasticd`) or over USB
+  on Linux and Windows (0.7.9); a node over Bluetooth, or over USB on macOS, is not read. Its decoder is tested against messages encoded by
   Meshtastic's own code, not yet against a running node. `HARDWARE_REQUIRED`
 - The NMEA 2000 source reads Yacht Devices RAW over TCP only (not Actisense or other formats,
   not a gateway on USB) and fifteen PGNs: position (129025, 129029), course and speed, heading,
@@ -356,6 +356,15 @@ directive's blocker taxonomy: `SIGNING_REQUIRED`, `AUTH_REQUIRED`, `HARDWARE_REQ
   licence record, which is not in the registry until you confirm its terms (use
   `--pmtiles-only` meanwhile). A Martin server can be read by the tool, not chosen as the
   app's basemap.
+
+## 0.7.9
+
+- On Windows a Meshtastic node over USB is read through Windows PowerShell (`System.IO.Ports`);
+  where PowerShell is removed or blocked by policy, the source says so and the node must be read
+  over Wi-Fi. The bridge was checked against a LilyGO T-Beam v1.2 (CH9102) on the reference
+  laptop before release; other boards and USB chips are untested on Windows.
+- Settings → Diagnostics still lists serial ports on Linux only; on Windows find the COM port in
+  Device Manager under Ports.
 
 ## 0.7.8
 

@@ -116,7 +116,7 @@ export const MESHTASTIC_GUIDE: GuideDefinition = {
       bullets: [
         'Use a USB data cable. If the computer does not notice the radio at all, try another cable first: many cables only charge.',
         'On Linux, your user needs permission to open the port: add yourself to the "dialout" group (sudo usermod -aG dialout $USER) and log out and in again.',
-        'Plug the radio into the computer. On Linux it appears as /dev/ttyUSB0 or /dev/ttyACM0, and under /dev/serial/by-id with a stable name.',
+        'Plug the radio into the computer. On Windows it appears in Device Manager under Ports as a COM port (e.g. COM5). On Linux it appears as /dev/ttyUSB0 or /dev/ttyACM0, and under /dev/serial/by-id with a stable name.',
       ],
     },
     {
@@ -181,8 +181,8 @@ export const MESHTASTIC_GUIDE: GuideDefinition = {
       id: 'connect',
       title: 'Connect it to OP-CB',
       body: [
-        'OP-CB reads the radio through its "Meshtastic mesh" source: by USB on Linux, or over the network from a radio with Wi-Fi (or from meshtasticd on this computer) on any system.',
-        "Switch the source on below, then open its settings and give it the radio's USB port (Linux) or its network address. OP-CB contacts only the address you give; it does not search your network.",
+        'OP-CB reads the radio through its "Meshtastic mesh" source: by USB on Windows and Linux, or over the network from a radio with Wi-Fi (or from meshtasticd on this computer). USB needs no network at all.',
+        "Switch the source on below, then open its settings and give it the radio's USB port (Windows: its COM port, e.g. COM5; Linux: its /dev/serial/by-id name) or its network address. OP-CB opens only the port or address you give; it does not search.",
         'This step passes when the source is connected to your radio and has its node list. Its model, battery, GPS state, firmware version, region and preset are shown as the radio reports them; anything it does not report is left out, never guessed.',
       ],
       actions: ['mesh.enable', 'mesh.openSettings'],
@@ -197,8 +197,8 @@ export const MESHTASTIC_GUIDE: GuideDefinition = {
           fix: 'Add your user to the dialout group (sudo usermod -aG dialout $USER), then log out and back in.',
         },
         {
-          problem: 'On Windows, there is no USB port setting',
-          fix: "OP-CB reads a Meshtastic radio over USB on Linux only. On Windows, turn on the radio's Wi-Fi and network API and give OP-CB its address, or run meshtasticd.",
+          problem: 'On Windows, the source says Windows PowerShell could not be started',
+          fix: 'OP-CB opens a COM port through Windows PowerShell, which every Windows 10 and 11 has. If your organisation has removed or blocked it, use the radio over Wi-Fi (its network API) instead.',
         },
         {
           problem: 'The source says it cannot reach the address',

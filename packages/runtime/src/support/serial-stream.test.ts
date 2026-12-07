@@ -39,8 +39,13 @@ test('serial: only a named USB serial device, a real baud rate, on Linux', async
     (e: ProviderError) => e.code === 'HOST_NOT_ALLOWED' && /baud/.test(e.message),
   );
   await assert.rejects(
-    openSerialStream({ path: '/dev/ttyUSB0', baudRate: 115200 }, events, { ...caps, platform: 'win32' }),
+    openSerialStream({ path: '/dev/ttyUSB0', baudRate: 115200 }, events, { ...caps, platform: 'darwin' }),
     (e: ProviderError) => e.code === 'UNSUPPORTED',
+  );
+  // Windows takes COM port names only.
+  await assert.rejects(
+    openSerialStream({ path: '/dev/ttyUSB0', baudRate: 115200 }, events, { ...caps, platform: 'win32' }),
+    (e: ProviderError) => e.code === 'HOST_NOT_ALLOWED' && /COM5/.test(e.message),
   );
   // Nothing plugged in: OFFLINE, retried later.
   await assert.rejects(
