@@ -970,7 +970,14 @@ export function createHandlers(core: RuntimeCore): RequestHandlers {
         .statfs(core.zimLibrary.dir)
         .then((st) => Number(st.bavail) * Number(st.bsize))
         .catch(() => undefined);
-      return { folder: core.zimLibrary.dir, books, references, ...(free !== undefined ? { freeBytes: free } : {}) };
+      const others = core.zimLibrary.otherFolders;
+      return {
+        folder: core.zimLibrary.dir,
+        books,
+        references,
+        ...(free !== undefined ? { freeBytes: free } : {}),
+        ...(others.length ? { otherFolders: [...others] } : {}),
+      };
     },
     'library.find': async (req) => {
       if (typeof req?.query !== 'string' || !req.query.trim() || req.query.length > 200)

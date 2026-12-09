@@ -103,6 +103,8 @@ export async function startRuntime(deps: WorldRuntimeDeps & { tmpPrefix?: string
     manualScheduling: true,
     disableReachabilityProbe: true,
     flushDelayMs: 0,
+    // The test machine's own drives are not looked at for other OP-CB libraries.
+    otherLibraries: async () => [],
     ...deps,
     dataDir,
     clock,

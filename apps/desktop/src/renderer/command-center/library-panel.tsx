@@ -34,8 +34,9 @@ export function BuiltInLibrary() {
         </p>
       ) : (
         <p>
-          No books in the library yet. Put .zim files in the library folder, or download them below (the starter
-          collection and the Kiwix catalogue).
+          No books in the library yet. Put .zim files in the library folder, plug in a drive that carries a portable
+          OP-CB with books (they are read from there), or download them below (the starter collection and the Kiwix
+          catalogue).
         </p>
       )}
       <div className="wv-cc-actions">
@@ -49,6 +50,18 @@ export function BuiltInLibrary() {
           <span className="wv-cc-muted">{bytesText(shelf.freeBytes)} free on that drive</span>
         ) : null}
       </div>
+      {shelf?.otherFolders?.length ? (
+        <p className="wv-cc-muted">
+          Also on this shelf, while its drive is plugged in: the books of the OP-CB library at{' '}
+          {shelf.otherFolders.map((f, i) => (
+            <span key={f}>
+              {i ? ', ' : ''}
+              <code>{f}</code>
+            </span>
+          ))}
+          . They are read from there; new downloads go to this app's own library folder.
+        </p>
+      ) : null}
       <p className="wv-cc-muted">
         ZIM files OP-CB opens itself — no Kiwix program needed. Pages open in a separate reader window with page scripts
         off and nothing loaded from the internet. Each book keeps its own licence and credits, shown in the book.

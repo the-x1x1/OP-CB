@@ -5,6 +5,15 @@ Versioning: [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.10] — 2026-12-09
+
+- **The installed app reads the books on a drive plugged in.** When a drive carries a portable OP-CB
+  with books (`OP-CB\OP-CB-data\library` at the top of the drive), its books appear in Your library,
+  in search and in Ask the library while the drive is plugged in — no need to start the drive's own
+  copy of the app. They are read where they are, nothing is written to the drive, and they go when it
+  is unplugged. Your library says which folder they come from. (The drive's emergency-reference PDFs
+  are not included.)
+
 ## [0.7.9] — 2026-12-06
 
 - **A Meshtastic radio over USB on Windows.** Settings → Sources → Meshtastic mesh → "Node plugged

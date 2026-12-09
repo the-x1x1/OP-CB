@@ -108,6 +108,7 @@ import { RuntimeEmitter } from './support/emitter.js';
 import { KpIndex } from './support/kp-index.js';
 import { hardwareLines, scanLocalHardware } from './support/local-hardware.js';
 import { scanWindowsHardware } from './support/local-hardware-windows.js';
+import { findOtherLibraries } from './support/other-libraries.js';
 import { readPower } from './support/power.js';
 import { JsonDocStore } from './support/json-doc-store.js';
 import {
@@ -916,7 +917,12 @@ export class RuntimeCore {
         if (st.phase === 'done') this.emitter.emit('offline.changed', this.offlineStatus());
       },
     });
-    this.zimLibrary = new ZimLibrary(this.dirs.libraryDir, this.loggerHub.logger('offline'));
+    const libraryDir = this.dirs.libraryDir;
+    this.zimLibrary = new ZimLibrary(
+      libraryDir,
+      this.loggerHub.logger('offline'),
+      this.deps.otherLibraries ?? (() => findOtherLibraries(libraryDir)),
+    );
     this.privateStore = new PrivateStore({ dataDir: this.dirs.root, now: () => this.clock.now() });
     this.libraryShare = new LibraryShare({
       books: () => this.zimLibrary.books(),

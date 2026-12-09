@@ -166,6 +166,11 @@ export interface WorldRuntimeDeps {
    * sysfs scan on Linux and nothing elsewhere; tests pass a fixed scan.
    */
   hardwareScan?: () => Promise<LocalHardwareScan>;
+  /**
+   * Library folders of other OP-CBs on drives plugged in, whose books are read too
+   * (support/other-libraries.ts); default the drives of this computer, tests pass their own.
+   */
+  otherLibraries?: () => Promise<string[]>;
   /** Where the local API's socket goes (ADR-014); default `$XDG_RUNTIME_DIR/opcb/api.sock`. */
   localApiSocket?: string;
   /** Tests: where `/sys` is for the battery read (support/power.ts); default the real one. */

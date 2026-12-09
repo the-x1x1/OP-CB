@@ -51,9 +51,14 @@ export class ZimLibrary {
   private readonly open = new Map<string, Open>();
   private scanning: Promise<LibraryBook[]> | undefined;
 
+  /** Other OP-CB libraries read at the last look (folders on drives plugged in), for the shelf. */
+  otherFolders: string[] = [];
+
   constructor(
     readonly dir: string,
     private readonly log: Logger,
+    /** Library folders of other OP-CBs on drives plugged in (other-libraries.ts); read, never written. */
+    private readonly otherDirs: () => Promise<string[]> = async () => [],
   ) {}
 
   /** Every ZIM file in the folder, read again when files come or go. */
@@ -74,15 +79,28 @@ export class ZimLibrary {
         `the library folder could not be read (${(err as NodeJS.ErrnoException).code ?? 'unknown error'})`,
       );
     }
-    const names = entries
-      .filter((d) => d.isFile() && /\.zim$/i.test(d.name) && !d.name.startsWith('.'))
-      .map((d) => d.name)
-      .sort()
-      .slice(0, MAX_BOOKS);
+    const zims = (es: Dirent[]) =>
+      es
+        .filter((d) => d.isFile() && /\.zim$/i.test(d.name) && !d.name.startsWith('.'))
+        .map((d) => d.name)
+        .sort();
+    // This app's own books first, then those of other OP-CB libraries on drives plugged in: a
+    // book in both is shown from here (the same file id is kept once, the first).
+    const files = zims(entries).map((n) => path.join(this.dir, n));
+    const others = await this.otherDirs().catch(() => [] as string[]);
+    const read: string[] = [];
+    for (const other of others) {
+      const es = await fs.readdir(other, { withFileTypes: true }).catch(() => undefined);
+      if (!es) continue;
+      const found = zims(es);
+      if (found.length) read.push(other);
+      files.push(...found.map((n) => path.join(other, n)));
+    }
+    this.otherFolders = read;
     const seen = new Set<string>();
     const out: LibraryBook[] = [];
-    for (const name of names) {
-      const file = path.join(this.dir, name);
+    for (const file of files.slice(0, MAX_BOOKS)) {
+      const name = path.basename(file);
       seen.add(file);
       try {
         out.push((await this.load(file)).book);

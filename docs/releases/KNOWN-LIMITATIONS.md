@@ -1,4 +1,4 @@
-# Known limitations — 0.7.9
+# Known limitations — 0.7.10
 
 Each line is a limitation a user or operator can run into. Classification follows the
 directive's blocker taxonomy: `SIGNING_REQUIRED`, `AUTH_REQUIRED`, `HARDWARE_REQUIRED`,
@@ -356,6 +356,14 @@ directive's blocker taxonomy: `SIGNING_REQUIRED`, `AUTH_REQUIRED`, `HARDWARE_REQ
   licence record, which is not in the registry until you confirm its terms (use
   `--pmtiles-only` meanwhile). A Martin server can be read by the tool, not chosen as the
   app's basemap.
+
+## 0.7.10
+
+- Books on a drive plugged in are found only in a portable OP-CB's library folder at the top of the
+  drive (`OP-CB\OP-CB-data\library`); books elsewhere on a drive are not looked for. The drive's
+  emergency-reference PDFs are not read from there.
+- A drive is looked for when the library is read (opening Knowledge, Look again); plugging one in
+  does not refresh the shelf by itself.
 
 ## 0.7.9
 

@@ -134,6 +134,11 @@ Command Center → **Knowledge**.
   reader window; **Find** looks for pages by the start of their title across every book
   ("Water" finds "Water purification"). The reader runs no page scripts and loads nothing from
   the internet; Alt+Left / Alt+Right (or the mouse's side buttons) go back and forward.
+- **Books on a drive with a portable OP-CB** are on the shelf too while the drive is plugged in:
+  OP-CB looks at `OP-CB\OP-CB-data\library` at the top of each drive (Windows D: to Z:; Linux
+  and macOS removable drives) and reads the books there, without copying them or writing
+  anything on the drive. Unplug it and they go; plug it in and press **Look again**. A book in
+  both places is shown once. The drive's emergency-reference PDFs are not included.
 - **Get books from the Kiwix library** (Online mode): search the catalogue, then **Download**.
   The file goes into the library folder and is checked (size, SHA-256, and the checksum inside
   the file) before it appears. Stop it, close OP-CB, lose the connection — the next

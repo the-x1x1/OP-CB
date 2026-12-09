@@ -59,3 +59,16 @@ From 0.7.7 the runtime finds pages with `ZimLibrary.passages` (support/library-p
 - The model gets the stretch of each page where those words are, not only its first lines.
 
 The channel, the request, the answer and every rule above are unchanged.
+
+## Amendment — 0.7.10 (2026-12-09): books on a drive plugged in
+
+The installed app's library is its own folder, so a drive carrying a portable OP-CB with its books
+(`OP-CB\OP-CB-data\library` at the top of the drive) went unseen unless the drive's own app was
+started. From 0.7.10 `ZimLibrary` also reads the ZIM files of such folders
+(support/other-libraries.ts): on Windows drive letters D: to Z:, on Linux the folders under
+`/media/<user>`, `/run/media/<user>`, `/media` and `/mnt`, on macOS `/Volumes` — only that one path
+on each, each drive given 1.5 s to answer, at most eight. They are read only: nothing is written
+there, downloads still go to the app's own folder. Its own books come first and a book (by file
+id) is listed once. A drive that is gone takes its books with it at the next look. `LibraryShelf`
+gains `otherFolders` (additive). Books found there are searched and used for answers like any
+other; the drive's emergency-reference PDFs are not.

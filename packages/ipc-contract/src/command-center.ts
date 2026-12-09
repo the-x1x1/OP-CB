@@ -588,6 +588,11 @@ export interface LibraryShelf {
   books: LibraryBook[];
   references: ReferenceDoc[];
   freeBytes?: number;
+  /**
+   * (additive, 2026-12-09) Library folders of other OP-CBs on drives plugged in (a portable OP-CB's
+   * `OP-CB\OP-CB-data\library`) whose books are on this shelf too, read only (ADR-015 amendment).
+   */
+  otherFolders?: string[];
 }
 
 export interface LibraryFindRequest {
